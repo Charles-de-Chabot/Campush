@@ -5,13 +5,12 @@ const Building = require('../models/Building.model');
 const Notification = require('../models/Notification.model');
 
 const WELCOME_NOTIFICATION_TEXT =
-  "👋 Bienvenue sur Campush (L'IDEM Le Soler) !\n\n" +
-  "🚀 Fonctionnalités :\n" +
-  "• Carte & Étages : Repérez les Pushes en temps réel sur le campus (et par étage dans le Bâtiment Principal).\n" +
-  "• + Push & Boost (🔥) : Signalez une panne ou un objet trouvé et boostez les signalements urgents.\n" +
-  "• Radar & Messagerie : Activez le Radar pour voir vos camarades sur le campus, ajoutez vos Favoris (⭐) et discutez en direct.\n\n" +
-  "📏 Règles du Campus : Publiez uniquement des signalements véridiques et respectueux dans l'enceinte de L'IDEM.\n\n" +
-  "🎉 Membre du BDE ? Rapprochez-vous directement de l'Administration pour faire activer votre rôle BDE sur votre compte.";
+  "Bienvenue sur Campush (L'IDEM Le Soler)\n\n" +
+  "Campush est la carte interactive en direct du campus. Son objectif est simple : signaler rapidement une panne matérielle à l'équipe technique, retrouver un objet perdu et suivre les événements et annonces de l'école.\n\n" +
+  "• + Push : Signalez une panne ou un objet trouvé à votre position (RDC ou étages).\n" +
+  "• Booster : Votez sur une panne pour remonter son niveau d'urgence.\n" +
+  "• Radar & Chat : Localisez vos camarades sur le campus et échangez en direct.\n\n" +
+  "Rappel : Les signalements ne sont autorisés que dans le périmètre de l'école. Si vous faites partie du BDE, contactez l'administration pour activer votre accès BDE.";
 
 const signToken = (user) => {
   const secret = process.env.JWT_SECRET || 'campush_lidem_2026_super_secret_jwt_key_a_changer_en_prod';
