@@ -80,8 +80,14 @@ const CreatePushSheet = ({
   };
 
   return (
-    <div className="fixed inset-x-0 bottom-20 z-[650] px-3 max-w-xl mx-auto">
-      <div className="rounded-3xl bg-[#181B22]/95 backdrop-blur-xl border border-white/15 p-5 shadow-2xl text-slate-100 max-h-[78dvh] overflow-y-auto">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-[700] flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm p-0 sm:p-4"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[#181B22] border border-white/10 p-5 shadow-2xl text-slate-100"
+      >
         <div className="flex items-center justify-between">
           <div>
             <h3 className="text-base font-extrabold text-white">

@@ -71,8 +71,14 @@ const PinCard = ({
     'Niveau RDC / Extérieur';
 
   return (
-    <div className="fixed inset-x-0 bottom-20 z-[600] px-3 max-w-xl mx-auto animate-in slide-in-from-bottom duration-200">
-      <div className="rounded-3xl bg-[#181B22]/95 backdrop-blur-xl border border-white/15 p-5 shadow-2xl text-slate-100">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-[700] flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm p-0 sm:p-4"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-lg max-h-[85dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[#181B22] border border-white/10 p-5 shadow-2xl text-slate-100"
+      >
         {/* En-tête du Bottom Sheet */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">

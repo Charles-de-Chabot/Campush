@@ -461,9 +461,22 @@ const ChatDrawer = ({
   const isActivePartnerFav =
     activePartner && favoriteIdsSet.has(String(activePartner._id));
 
+  const tabTitles = {
+    chats: 'Discussions',
+    favorites: `Mes Favoris (${favorites.length})`,
+    search: 'Annuaire du Campus',
+    notifs: `Alertes (${unreadNotifs})`,
+  };
+
   return (
-    <div className="fixed inset-x-0 bottom-20 z-[650] px-3 max-w-xl mx-auto">
-      <div className="rounded-3xl bg-[#181B22]/95 backdrop-blur-xl border border-white/15 shadow-2xl text-slate-100 h-[76dvh] flex flex-col overflow-hidden">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-[700] flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm p-0 sm:p-4"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-lg h-[82dvh] sm:h-[78dvh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[#181B22] border border-white/10 shadow-2xl text-slate-100 overflow-hidden"
+      >
         {/* =====================================================================
             MODE 1 : VUE CONVERSATION OUVERTE (PLEIN ÉCRAN DANS LE TIROIR)
            ===================================================================== */}
@@ -739,13 +752,13 @@ const ChatDrawer = ({
               MODE 2 : HUB MESSAGERIE (DISCUSSIONS / FAVORIS / RECHERCHER / ALERTES)
              ===================================================================== */
           <>
-            {/* Barre supérieure et 4 onglets */}
+            {/* Barre supérieure et 4 cases icônes uniquement */}
             <div className="px-4 pt-3.5 pb-2.5 bg-[#14171D] border-b border-white/10 shrink-0 space-y-2.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <MessageSquare className="w-4 h-4 text-[#3B82F6]" />
                   <h2 className="text-sm font-extrabold tracking-tight text-white">
-                    Campush Messenger
+                    {tabTitles[tab] || 'Campush Messenger'}
                   </h2>
                 </div>
                 <button
@@ -757,23 +770,23 @@ const ChatDrawer = ({
                 </button>
               </div>
 
-              <div className="grid grid-cols-4 gap-1.5">
+              <div className="grid grid-cols-4 gap-2">
                 <button
                   type="button"
+                  title="Discussions"
                   onClick={() => {
                     triggerHaptic(20);
                     setTab('chats');
                   }}
-                  className={`flex items-center justify-center gap-1 py-2 px-2 rounded-xl text-[11px] font-bold transition-all ${
+                  className={`relative flex items-center justify-center h-10 rounded-xl transition-all ${
                     tab === 'chats'
-                      ? 'bg-[#3B82F6] text-white shadow-md shadow-blue-500/20'
+                      ? 'bg-[#3B82F6] text-white shadow-md shadow-blue-500/25'
                       : 'bg-white/5 text-slate-400 hover:text-white'
                   }`}
                 >
-                  <MessageSquare className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">Chats</span>
+                  <MessageSquare className="w-4 h-4" />
                   {totalUnreadMessages > 0 && (
-                    <span className="px-1.5 py-0.2 rounded-full bg-[#E11D48] text-white text-[9px]">
+                    <span className="absolute -top-1 -right-1 px-1.5 py-0.2 rounded-full bg-[#E11D48] text-white text-[9px] font-bold">
                       {totalUnreadMessages}
                     </span>
                   )}
@@ -781,52 +794,57 @@ const ChatDrawer = ({
 
                 <button
                   type="button"
+                  title="Favoris"
                   onClick={() => {
                     triggerHaptic(20);
                     setTab('favorites');
                   }}
-                  className={`flex items-center justify-center gap-1 py-2 px-2 rounded-xl text-[11px] font-bold transition-all ${
+                  className={`relative flex items-center justify-center h-10 rounded-xl transition-all ${
                     tab === 'favorites'
-                      ? 'bg-amber-500 text-[#0F1115] shadow-md shadow-amber-500/20'
+                      ? 'bg-amber-500 text-[#0F1115] shadow-md shadow-amber-500/25'
                       : 'bg-white/5 text-slate-400 hover:text-white'
                   }`}
                 >
-                  <Star className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">Favoris ({favorites.length})</span>
+                  <Star className="w-4 h-4" />
+                  {favorites.length > 0 && (
+                    <span className="absolute -top-1 -right-1 px-1.5 py-0.2 rounded-full bg-amber-500/30 border border-amber-400/50 text-amber-200 text-[9px] font-bold">
+                      {favorites.length}
+                    </span>
+                  )}
                 </button>
 
                 <button
                   type="button"
+                  title="Annuaire / Rechercher"
                   onClick={() => {
                     triggerHaptic(20);
                     setTab('search');
                   }}
-                  className={`flex items-center justify-center gap-1 py-2 px-2 rounded-xl text-[11px] font-bold transition-all ${
+                  className={`relative flex items-center justify-center h-10 rounded-xl transition-all ${
                     tab === 'search'
-                      ? 'bg-[#10B981] text-[#0F1115] shadow-md shadow-emerald-500/20'
+                      ? 'bg-[#10B981] text-[#0F1115] shadow-md shadow-emerald-500/25'
                       : 'bg-white/5 text-slate-400 hover:text-white'
                   }`}
                 >
-                  <Search className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">Annuaire</span>
+                  <Search className="w-4 h-4" />
                 </button>
 
                 <button
                   type="button"
+                  title="Alertes & Notifications"
                   onClick={() => {
                     triggerHaptic(20);
                     setTab('notifs');
                   }}
-                  className={`flex items-center justify-center gap-1 py-2 px-2 rounded-xl text-[11px] font-bold transition-all ${
+                  className={`relative flex items-center justify-center h-10 rounded-xl transition-all ${
                     tab === 'notifs'
-                      ? 'bg-[#F59E0B] text-[#0F1115] shadow-md'
+                      ? 'bg-[#F59E0B] text-[#0F1115] shadow-md shadow-amber-500/25'
                       : 'bg-white/5 text-slate-400 hover:text-white'
                   }`}
                 >
-                  <Bell className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">Alertes</span>
+                  <Bell className="w-4 h-4" />
                   {unreadNotifs > 0 && (
-                    <span className="px-1.5 py-0.2 rounded-full bg-[#E11D48] text-white text-[9px]">
+                    <span className="absolute -top-1 -right-1 px-1.5 py-0.2 rounded-full bg-[#E11D48] text-white text-[9px] font-bold">
                       {unreadNotifs}
                     </span>
                   )}

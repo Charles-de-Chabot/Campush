@@ -256,8 +256,14 @@ const SettingsSheet = ({
   const roleBadge = ROLE_LABELS[currentUser.role] || ROLE_LABELS.user;
 
   return (
-    <div className="fixed inset-0 z-[700] flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm p-0 sm:p-4">
-      <div className="w-full max-w-lg max-h-[90dvh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[#181B22] border border-white/10 shadow-2xl overflow-hidden text-slate-100">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-[700] flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm p-0 sm:p-4"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-lg max-h-[90dvh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[#181B22] border border-white/10 shadow-2xl overflow-hidden text-slate-100"
+      >
         {/* En-tête de la feuille Paramètres */}
         <div className="flex items-center justify-between px-5 pt-4 pb-3 border-b border-white/10">
           <div className="flex items-center gap-2.5">
