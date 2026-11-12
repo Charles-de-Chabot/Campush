@@ -1,5 +1,7 @@
 services:
-  # 1. Base de données MongoDB (avec support natif GeoJSON / 2dsphere)
+  # ---------------------------------------------------------------------------
+  # 1. Base de données MongoDB 7 (avec support natif GeoJSON / 2dsphere)
+  # ---------------------------------------------------------------------------
   mongodb:
     image: mongo:7.0
     container_name: campush-mongodb
@@ -14,11 +16,13 @@ services:
       - mongo_data:/data/db
     healthcheck:
       test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
-      interval: 10s
+      interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
 
-  # 2. Interface Web Mongo Express (pour inspecter les 7 collections facilement)
+  # ---------------------------------------------------------------------------
+  # 2. Interface Web Mongo Express (http://localhost:8081)
+  # ---------------------------------------------------------------------------
   mongo-express:
     image: mongo-express:1.0.2-20-alpine3.19
     container_name: campush-mongo-express
@@ -35,7 +39,66 @@ services:
       mongodb:
         condition: service_healthy
 
+  # ---------------------------------------------------------------------------
+  # 3. Backend API Node.js / Express + Socket.io + Auto-Seed (http://localhost:5000)
+  # ---------------------------------------------------------------------------
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: campush-server
+    restart: unless-stopped
+    ports:
+      - "${PORT:-5000}:5000"
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: 5000
+      MONGO_URI: mongodb://${MONGO_ROOT_USER:-admin}:${MONGO_ROOT_PASSWORD:-campush_secret_2026}@mongodb:27017/${MONGO_DB_NAME:-campush}?authSource=admin
+      JWT_SECRET: ${JWT_SECRET:-campush_lidem_2026_super_secret_jwt_key_a_changer_en_prod}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      BCRYPT_SALT_ROUNDS: ${BCRYPT_SALT_ROUNDS:-10}
+      CLIENT_URL: ${CLIENT_URL:-http://localhost:5173}
+      SEED_DEFAULT_PASSWORD: ${SEED_DEFAULT_PASSWORD:-Password123!}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@lidem.eu}
+      SEED_STAFF_EMAIL: ${SEED_STAFF_EMAIL:-staff@lidem.eu}
+      SEED_AGENT_EMAIL: ${SEED_AGENT_EMAIL:-agent@lidem.eu}
+      SEED_USER_EMAIL: ${SEED_USER_EMAIL:-etudiant@lidem.eu}
+    volumes:
+      - ./server/src:/app/src
+      - ./server/seeds:/app/seeds
+      - ./server/uploads:/app/uploads
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+  # ---------------------------------------------------------------------------
+  # 4. Frontend PWA React / Vite / Tailwind / Leaflet (http://localhost:5173)
+  # ---------------------------------------------------------------------------
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: campush-client
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_APP_NAME: ${VITE_APP_NAME:-Campush}
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:5000/api}
+      VITE_SOCKET_URL: ${VITE_SOCKET_URL:-http://localhost:5000}
+      VITE_UPLOADS_URL: ${VITE_UPLOADS_URL:-http://localhost:5000}
+      VITE_MAP_DEFAULT_LAT: ${VITE_MAP_DEFAULT_LAT:-42.67945}
+      VITE_MAP_DEFAULT_LNG: ${VITE_MAP_DEFAULT_LNG:-2.79410}
+      VITE_MAP_DEFAULT_ZOOM: ${VITE_MAP_DEFAULT_ZOOM:-17}
+      VITE_MAP_MIN_ZOOM: ${VITE_MAP_MIN_ZOOM:-16}
+      VITE_MAP_MAX_ZOOM: ${VITE_MAP_MAX_ZOOM:-20}
+      VITE_MAP_TILE_URL: ${VITE_MAP_TILE_URL:-https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png}
+    volumes:
+      - ./client/src:/app/src
+      - ./client/public:/app/public
+    depends_on:
+      - server
+
 volumes:
   mongo_data:
     name: campush_mongo_data
-
