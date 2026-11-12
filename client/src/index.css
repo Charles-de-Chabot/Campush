@@ -59,6 +59,11 @@
   font-family: inherit;
 }
 
+/* Filtre Dark Mode "Tactical Campus" appliqué uniquement aux tuiles de fond OpenStreetMap */
+.campush-dark-tiles .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%);
+}
+
 .leaflet-control-attribution {
   background: rgba(15, 17, 21, 0.75) !important;
   color: #94a3b8 !important;

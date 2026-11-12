@@ -92,7 +92,7 @@ services:
       VITE_MAP_DEFAULT_ZOOM: ${VITE_MAP_DEFAULT_ZOOM:-17}
       VITE_MAP_MIN_ZOOM: ${VITE_MAP_MIN_ZOOM:-16}
       VITE_MAP_MAX_ZOOM: ${VITE_MAP_MAX_ZOOM:-20}
-      VITE_MAP_TILE_URL: ${VITE_MAP_TILE_URL:-https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png}
+      VITE_MAP_TILE_URL: ${VITE_MAP_TILE_URL:-https://tile.openstreetmap.org/{z}/{x}/{y}.png}
     volumes:
       - ./client/src:/app/src
       - ./client/public:/app/public

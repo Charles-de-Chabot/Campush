@@ -15,9 +15,8 @@ import {
   triggerHaptic,
 } from '../utils/campusGeo';
 
-const TILE_URL =
-  import.meta.env.VITE_MAP_TILE_URL ||
-  'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+// Tuiles officielles OpenStreetMap (100% gratuites, aucune clé API requise, affiche tous les bâtiments et numéros de rue)
+const OSM_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
 /**
  * Fabrique un marqueur HTML personnalisé (L.divIcon) selon le type et le statut du Push
@@ -164,23 +163,39 @@ const MapView = ({
   onMapClick,
   onUserDrag,
 }) => {
+  const [isDarkMap, setIsDarkMap] = React.useState(true);
   const globalRing =
     campusMap?.cartography?.coordinates?.[0] || FALLBACK_GLOBAL_GEOJSON_COORDS[0];
   const globalLeafletCoords = geoJsonRingToLeaflet(globalRing);
 
   return (
-    <div className="relative h-[100dvh] w-screen bg-[#0F1115]">
+    <div
+      className={`relative h-[100dvh] w-screen bg-[#0F1115] ${
+        isDarkMap ? 'campush-dark-tiles' : ''
+      }`}
+    >
+      {/* Bouton rapide Mode Sombre Tactical / Plan Clair OSM */}
+      <button
+        type="button"
+        onClick={() => setIsDarkMap((prev) => !prev)}
+        className="fixed right-3 bottom-24 z-[500] px-3 py-2 rounded-2xl bg-[#181B22]/90 backdrop-blur-md border border-white/10 text-[11px] font-bold text-slate-200 shadow-xl hover:text-white transition-all"
+      >
+        {isDarkMap ? '☀️ Plan Clair' : '🌙 Mode Tactical'}
+      </button>
+
       <MapContainer
         center={DEFAULT_CAMPUS_CENTER}
-        zoom={Number(import.meta.env.VITE_MAP_DEFAULT_ZOOM) || 17}
+        zoom={Number(import.meta.env.VITE_MAP_DEFAULT_ZOOM) || 18}
         minZoom={Number(import.meta.env.VITE_MAP_MIN_ZOOM) || 16}
-        maxZoom={Number(import.meta.env.VITE_MAP_MAX_ZOOM) || 20}
+        maxZoom={19}
         zoomControl={false}
         className="h-full w-full z-0"
       >
         <TileLayer
-          url={TILE_URL}
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>'
+          url={OSM_TILE_URL}
+          maxNativeZoom={19}
+          maxZoom={19}
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         />
 
         <MapClickHandler
