@@ -1,2 +1,27 @@
+# Dossier de conception privé
 Conception/
 
+# Dépendances
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Fichiers d'environnement
+.env
+.env.local
+.env.*.local
+client/.env
+server/.env
+
+# Builds de production & PWA
+client/dist/
+client/dev-dist/
+
+# Fichiers d'uploads locaux (photos de signalements en dev)
+server/uploads/*
+!server/uploads/.gitkeep
+
+# Logs & OS
+*.log
+npm-debug.log*
+.DS_Store
