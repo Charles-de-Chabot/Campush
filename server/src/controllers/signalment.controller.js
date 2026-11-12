@@ -100,11 +100,11 @@ exports.createSignalment = async (req, res) => {
       });
     }
 
-    // Seuls les membres du BDE (rôle 'bde') peuvent publier un Event BDE
-    if (type === 'event' && req.user.role !== 'bde') {
+    // Seuls les membres du BDE ('bde') ou l'Administration ('admin') peuvent publier un Event
+    if (type === 'event' && !['bde', 'admin'].includes(req.user.role)) {
       return res.status(403).json({
         success: false,
-        message: 'Seuls les membres du BDE peuvent publier un Event BDE.',
+        message: "Seuls le BDE et l'Administration peuvent publier un événement.",
       });
     }
 
@@ -193,17 +193,51 @@ exports.createSignalment = async (req, res) => {
       io.emit('push:new', populated);
     }
 
-    // Si c'est une Annonce Direction (admin_announcement), notifier tous les utilisateurs actifs du campus !
-    if (type === 'admin_announcement') {
-      const allUsers = await User.find({
-        isActive: true,
-        _id: { $ne: req.user._id },
-      }).select('_id');
+    // Notification globale : envoyée automatiquement pour une Annonce Direction, un Event BDE,
+    // ou tout Push publié par un Admin avec l'option de notification globale activée
+    const shouldNotifyCampus =
+      type === 'admin_announcement' ||
+      type === 'event' ||
+      (req.user.role === 'admin' && String(req.body.notifyAll) !== 'false');
+
+    if (shouldNotifyCampus) {
+      const allUsers = await User.find({ isActive: true }).select('_id');
 
       if (allUsers.length > 0) {
-        const notifText = `📢 Direction L'IDEM : "${
-          payload.adminAnnouncementDetails.label
-        }"`;
+        const pushTitle =
+          payload.adminAnnouncementDetails?.label ||
+          payload.eventDetails?.label ||
+          payload.incidentDetails?.titre ||
+          payload.foundObjectDetails?.label ||
+          titre ||
+          label ||
+          'Information Campus';
+
+        const pushDesc =
+          payload.adminAnnouncementDetails?.description ||
+          payload.eventDetails?.description ||
+          payload.incidentDetails?.description ||
+          payload.foundObjectDetails?.description ||
+          description ||
+          '';
+
+        const zoneLabel = geoCheck.building?.label
+          ? ` (${geoCheck.building.label})`
+          : '';
+
+        const prefix =
+          type === 'admin_announcement'
+            ? '📢 Annonce Direction'
+            : type === 'event'
+            ? req.user.role === 'admin'
+              ? '🎉 Événement Campus (Direction)'
+              : '🎉 Événement BDE'
+            : '📢 Info Direction';
+
+        const notifText = `${prefix}${zoneLabel} : ${pushTitle}${
+          pushDesc ? `\n${pushDesc}` : ''
+        }`;
+
         const notifsToInsert = allUsers.map((u) => ({
           id_user: u._id,
           id_signalement: created._id,

@@ -14,6 +14,7 @@ router.get('/notifications', authenticate, userController.getMyNotifications);
 router.patch('/notifications/read-all', authenticate, userController.markAllNotificationsRead);
 router.patch('/notifications/:id/read', authenticate, userController.markSingleNotificationRead);
 router.get('/admin/list', authenticate, userController.getAllUsersForAdmin);
+router.post('/admin/broadcast', authenticate, userController.sendGlobalBroadcast);
 router.patch('/:id/role', authenticate, userController.updateUserRoleByAdmin);
 router.delete('/:id', authenticate, userController.deleteUserByAdmin);
 

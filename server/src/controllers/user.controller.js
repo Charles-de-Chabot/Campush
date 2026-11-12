@@ -517,6 +517,74 @@ exports.deleteUserByAdmin = async (req, res) => {
   }
 };
 
+/**
+ * Permet à un administrateur d'envoyer une notification globale d'information (sans créer de Push sur la carte)
+ */
+exports.sendGlobalBroadcast = async (req, res) => {
+  try {
+    if (req.user.role !== 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Seule la Direction (Admin) peut envoyer une notification globale.',
+      });
+    }
+
+    const { title = '', message = '', targetRole = 'all' } = req.body;
+    if (!message.trim() && !title.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Veuillez saisir un titre ou un message à diffuser.',
+      });
+    }
+
+    const filter = { isActive: true };
+    if (targetRole && targetRole !== 'all') {
+      filter.role = targetRole;
+    }
+
+    const recipients = await User.find(filter).select('_id');
+    if (recipients.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Aucun destinataire trouvé pour cette cible.',
+      });
+    }
+
+    const cleanTitle = title.trim();
+    const cleanMsg = message.trim();
+    const formattedLabel = cleanTitle
+      ? `📢 Direction L'IDEM — ${cleanTitle}${cleanMsg ? `\n${cleanMsg}` : ''}`
+      : `📢 Direction L'IDEM : ${cleanMsg}`;
+
+    const notifsToInsert = recipients.map((u) => ({
+      id_user: u._id,
+      id_signalement: null,
+      label: formattedLabel,
+      isOpen: false,
+    }));
+
+    const createdNotifs = await Notification.insertMany(notifsToInsert);
+    const io = req.app.get('io');
+    if (io) {
+      createdNotifs.forEach((n) => {
+        io.to(`user:${n.id_user}`).emit('notif:received', n);
+      });
+    }
+
+    res.status(201).json({
+      success: true,
+      count: createdNotifs.length,
+      message: `Notification globale envoyée à ${createdNotifs.length} membre(s) du campus !`,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Erreur lors de l'envoi de la notification globale.",
+      error: error.message,
+    });
+  }
+};
+
 
 
 

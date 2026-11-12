@@ -9,6 +9,8 @@ import {
   Users,
   Search,
   Trash2,
+  Megaphone,
+  Send,
 } from 'lucide-react';
 import api from '../services/api';
 import { triggerHaptic } from '../utils/campusGeo';
@@ -23,7 +25,8 @@ const ROLE_OPTIONS = [
 /**
  * Interface dédiée aux Agents de Maintenance et aux Administrateurs :
  * - Onglet 1 : Suivi et résolution des pannes (Agent & Admin)
- * - Onglet 2 (Admin uniquement) : Gestion des Rôles & Validation des membres BDE (@lidem.school -> bde)
+ * - Onglet 2 (Admin uniquement) : Diffusion d'une Notification Globale sans Push carte
+ * - Onglet 3 (Admin uniquement) : Gestion des Rôles & Validation des membres BDE
  */
 const AgentDashboard = ({
   isOpen,
@@ -35,8 +38,15 @@ const AgentDashboard = ({
   onLogout,
 }) => {
   const isAdmin = currentUser?.role === 'admin';
-  const [mainTab, setMainTab] = useState('incidents'); // 'incidents' | 'roles'
+  const [mainTab, setMainTab] = useState('incidents'); // 'incidents' | 'broadcast' | 'roles'
   const [statusFilter, setStatusFilter] = useState('all');
+
+  // Diffusion de notification globale sans Push (Admin)
+  const [broadcastTitle, setBroadcastTitle] = useState('');
+  const [broadcastMessage, setBroadcastMessage] = useState('');
+  const [broadcastTarget, setBroadcastTarget] = useState('all');
+  const [sendingBroadcast, setSendingBroadcast] = useState(false);
+  const [broadcastFeedback, setBroadcastFeedback] = useState(null);
 
   // Gestion des utilisateurs pour l'Admin
   const [usersList, setUsersList] = useState([]);
@@ -102,6 +112,38 @@ const AgentDashboard = ({
     }
   };
 
+  const handleSendBroadcast = async (e) => {
+    e.preventDefault();
+    if (!broadcastMessage.trim()) return;
+    setSendingBroadcast(true);
+    setBroadcastFeedback(null);
+    triggerHaptic(45);
+    try {
+      const { data } = await api.post('/users/admin/broadcast', {
+        title: broadcastTitle.trim(),
+        message: broadcastMessage.trim(),
+        targetRole: broadcastTarget,
+      });
+      if (data.success) {
+        setBroadcastTitle('');
+        setBroadcastMessage('');
+        setBroadcastFeedback({
+          type: 'success',
+          text: data.message || `Notification envoyée (${data.count} membres).`,
+        });
+      }
+    } catch (err) {
+      setBroadcastFeedback({
+        type: 'error',
+        text:
+          err.response?.data?.message ||
+          "Erreur lors de l'envoi de la notification globale.",
+      });
+    } finally {
+      setSendingBroadcast(false);
+    }
+  };
+
   const filteredUsers = usersList.filter((u) => {
     if (!userSearch.trim()) return true;
     const q = userSearch.trim().toLowerCase();
@@ -134,6 +176,8 @@ const AgentDashboard = ({
               <p className="text-[11px] text-slate-400">
                 {mainTab === 'incidents'
                   ? 'Pannes triées par nombre de Boosts étudiants'
+                  : mainTab === 'broadcast'
+                  ? 'Diffusez une information en direct sans Push sur la carte'
                   : 'Gérez les rôles des membres du campus'}
               </p>
             </div>
@@ -157,23 +201,40 @@ const AgentDashboard = ({
             </div>
           </div>
 
-          {/* Onglets principaux si Admin : [Pannes] / [Rôles & BDE] */}
+          {/* Onglets principaux si Admin : [Pannes] / [Diffuser Info] / [Rôles & BDE] */}
           {isAdmin && (
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-3 gap-1.5">
               <button
                 type="button"
                 onClick={() => {
                   triggerHaptic(20);
                   setMainTab('incidents');
                 }}
-                className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-all ${
+                className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-[11px] font-bold transition-all ${
                   mainTab === 'incidents'
                     ? 'bg-[#3B82F6] text-white shadow-md shadow-blue-500/20'
                     : 'bg-white/5 text-slate-400 hover:text-white'
                 }`}
               >
-                <Wrench className="w-3.5 h-3.5" />
-                <span>Pannes ({incidents.length})</span>
+                <Wrench className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">Pannes ({incidents.length})</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(20);
+                  setMainTab('broadcast');
+                  setBroadcastFeedback(null);
+                }}
+                className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-[11px] font-bold transition-all ${
+                  mainTab === 'broadcast'
+                    ? 'bg-emerald-500 text-[#0F1115] shadow-md shadow-emerald-500/20'
+                    : 'bg-white/5 text-slate-400 hover:text-white'
+                }`}
+              >
+                <Megaphone className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">Diffuser Info</span>
               </button>
 
               <button
@@ -182,14 +243,14 @@ const AgentDashboard = ({
                   triggerHaptic(20);
                   setMainTab('roles');
                 }}
-                className={`relative flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-all ${
+                className={`relative flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-[11px] font-bold transition-all ${
                   mainTab === 'roles'
                     ? 'bg-purple-500 text-white shadow-md shadow-purple-500/20'
                     : 'bg-white/5 text-slate-400 hover:text-white'
                 }`}
               >
-                <Users className="w-3.5 h-3.5" />
-                <span>Rôles & BDE</span>
+                <Users className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">Rôles & BDE</span>
               </button>
             </div>
           )}
@@ -314,9 +375,103 @@ const AgentDashboard = ({
               )}
             </div>
           </div>
+        ) : mainTab === 'broadcast' ? (
+          /* =====================================================================
+              ONGLET 2 : DIFFUSER UNE NOTIFICATION GLOBALE SANS PUSH (ADMIN)
+             ===================================================================== */
+          <form
+            onSubmit={handleSendBroadcast}
+            className="flex-1 overflow-y-auto p-4 space-y-3.5"
+          >
+            <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-200 leading-relaxed">
+              📢 <strong>Message direct sans Push carte :</strong> Envoyez une
+              notification instantanée dans la cloche{' '}
+              <strong>Alertes (🔔)</strong> de tous les membres connectés sans
+              créer de point sur la carte.
+            </div>
+
+            {broadcastFeedback && (
+              <div
+                className={`p-3 rounded-2xl text-xs font-semibold border ${
+                  broadcastFeedback.type === 'success'
+                    ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
+                    : 'bg-rose-500/20 border-rose-500/40 text-rose-300'
+                }`}
+              >
+                {broadcastFeedback.text}
+              </div>
+            )}
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                Destinataires sur le campus
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { id: 'all', label: '🌍 Tout le campus' },
+                  { id: 'user', label: '🎓 Étudiants seuls' },
+                  { id: 'bde', label: '🎉 Membres BDE' },
+                  { id: 'agent', label: '🛠️ Équipe Réparation' },
+                ].map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setBroadcastTarget(t.id)}
+                    className={`py-2 px-3 rounded-xl text-xs font-bold border text-left transition-all ${
+                      broadcastTarget === t.id
+                        ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
+                        : 'bg-[#0F1115] border-white/10 text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-300 mb-1">
+                Objet / Titre court (optionnel)
+              </label>
+              <input
+                type="text"
+                value={broadcastTitle}
+                onChange={(e) => setBroadcastTitle(e.target.value)}
+                placeholder="Ex: Rappel Horaires / Fermeture Cafétéria / Info Cours..."
+                className="w-full px-3.5 py-2.5 rounded-2xl bg-[#0F1115] border border-white/15 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-300 mb-1">
+                Message à diffuser
+              </label>
+              <textarea
+                rows={4}
+                required
+                value={broadcastMessage}
+                onChange={(e) => setBroadcastMessage(e.target.value)}
+                placeholder="Écrivez votre information ici (ex: Le Bâtiment Principal fermera exceptionnellement à 18h00 ce soir)..."
+                className="w-full px-3.5 py-2.5 rounded-2xl bg-[#0F1115] border border-white/15 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={sendingBroadcast || !broadcastMessage.trim()}
+              className="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-[#0F1115] font-extrabold text-xs shadow-lg shadow-emerald-500/25 hover:opacity-95 disabled:opacity-50 flex items-center justify-center gap-2"
+            >
+              <Send className="w-4 h-4" />
+              <span>
+                {sendingBroadcast
+                  ? 'Diffusion en cours...'
+                  : 'Envoyer la notification globale'}
+              </span>
+            </button>
+          </form>
         ) : (
           /* =====================================================================
-              ONGLET 2 : GESTION DES RÔLES & PASSAGE EN BDE (ADMIN UNIQUEMENT)
+              ONGLET 3 : GESTION DES RÔLES & PASSAGE EN BDE (ADMIN UNIQUEMENT)
              ===================================================================== */
           <div className="flex-1 flex flex-col overflow-hidden p-4 space-y-3">
             <div className="relative shrink-0">

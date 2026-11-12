@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { X, Wrench, Search, Calendar, Megaphone, Camera, MapPin, Send } from 'lucide-react';
+import { X, Wrench, Search, Calendar, Megaphone, Camera, MapPin, Send, Bell } from 'lucide-react';
 import { triggerHaptic } from '../utils/campusGeo';
 
 /**
  * Bottom Sheet de création d'un nouveau Push sur le campus L'IDEM
  * - Étudiant (user) & Agent (agent) : [Panne / Alerte, Objet trouvé] (2 boutons)
  * - Membre BDE (bde) : [Panne / Alerte, Objet trouvé, Event BDE] (3 boutons)
- * - Admin / Direction (admin) : [Panne / Alerte, Objet trouvé, Annonce Direction] (3 boutons)
+ * - Admin / Direction (admin) : [Panne / Alerte, Objet trouvé, Event Campus, Annonce Direction] (4 boutons) + option Notification Globale
  */
 const CreatePushSheet = ({
   isOpen,
@@ -22,6 +22,7 @@ const CreatePushSheet = ({
   const [description, setDescription] = useState('');
   const [objetStatut, setObjetStatut] = useState('avec_moi');
   const [priorite, setPriorite] = useState('important');
+  const [notifyAll, setNotifyAll] = useState(true);
   const [floorId, setFloorId] = useState(selectedFloorId || '');
   const [photoFile, setPhotoFile] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -31,7 +32,6 @@ const CreatePushSheet = ({
 
   const isBdeMember = userRole === 'bde';
   const isAdminMember = userRole === 'admin';
-  const hasThirdRoleButton = isBdeMember || isAdminMember;
   const availableFloors = detectedBuilding?.floors || [];
 
   const handleSubmit = async (e) => {
@@ -53,6 +53,7 @@ const CreatePushSheet = ({
       formData.append('description', description.trim());
       formData.append('objetStatut', objetStatut);
       formData.append('priorite', priorite);
+      formData.append('notifyAll', String(notifyAll));
 
       const effectiveFloorId =
         floorId || selectedFloorId || availableFloors[0]?._id || '';
@@ -112,7 +113,11 @@ const CreatePushSheet = ({
         {/* Sélecteur de catégorie de Push adapté dynamiquement au rôle */}
         <div
           className={`grid ${
-            hasThirdRoleButton ? 'grid-cols-3' : 'grid-cols-2'
+            isAdminMember
+              ? 'grid-cols-2 sm:grid-cols-4'
+              : isBdeMember
+              ? 'grid-cols-3'
+              : 'grid-cols-2'
           } gap-2 mt-4`}
         >
           <button
@@ -141,8 +146,8 @@ const CreatePushSheet = ({
             <span>Objet trouvé</span>
           </button>
 
-          {/* Bouton visible UNIQUEMENT pour les membres du BDE (rôle bde) */}
-          {isBdeMember && (
+          {/* Bouton Event visible pour le BDE et l'Admin */}
+          {(isBdeMember || isAdminMember) && (
             <button
               type="button"
               onClick={() => setType('event')}
@@ -153,7 +158,7 @@ const CreatePushSheet = ({
               }`}
             >
               <Calendar className="w-3.5 h-3.5" />
-              <span>Event BDE</span>
+              <span>{isAdminMember ? 'Événement' : 'Event BDE'}</span>
             </button>
           )}
 
@@ -169,7 +174,7 @@ const CreatePushSheet = ({
               }`}
             >
               <Megaphone className="w-3.5 h-3.5" />
-              <span>Annonce Direction</span>
+              <span>Annonce Info</span>
             </button>
           )}
         </div>
@@ -275,6 +280,27 @@ const CreatePushSheet = ({
               className="w-full px-3.5 py-2.5 rounded-2xl bg-[#0F1115] border border-white/15 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500"
             />
           </div>
+
+          {/* Option Admin : envoyer une notification globale sur tout le campus lors du Push */}
+          {(isAdminMember || type === 'event' || type === 'admin_announcement') && (
+            <label className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl bg-blue-500/10 border border-blue-500/25 cursor-pointer">
+              <div className="flex items-center gap-2 text-xs text-blue-200 font-semibold">
+                <Bell className="w-4 h-4 text-blue-400 shrink-0" />
+                <span>Notifier tout le campus en direct dans Alertes</span>
+              </div>
+              <input
+                type="checkbox"
+                checked={
+                  type === 'event' || type === 'admin_announcement'
+                    ? true
+                    : notifyAll
+                }
+                disabled={type === 'event' || type === 'admin_announcement'}
+                onChange={(e) => setNotifyAll(e.target.checked)}
+                className="w-4 h-4 accent-[#3B82F6] rounded cursor-pointer"
+              />
+            </label>
+          )}
 
           {/* Prise de photo directe PWA (capture="environment") */}
           <div className="flex items-center justify-between gap-2 pt-1">
