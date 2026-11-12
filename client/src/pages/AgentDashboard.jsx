@@ -8,7 +8,7 @@ import {
   LogOut,
   Users,
   Search,
-  Sparkles,
+  Trash2,
 } from 'lucide-react';
 import api from '../services/api';
 import { triggerHaptic } from '../utils/campusGeo';
@@ -84,6 +84,18 @@ const AgentDashboard = ({
               : u
           )
         );
+      }
+    } catch (err) {
+      // Ignore
+    }
+  };
+
+  const handleDeleteUser = async (targetUserId) => {
+    triggerHaptic(40);
+    try {
+      const { data } = await api.delete(`/users/${targetUserId}`);
+      if (data.success) {
+        setUsersList((prev) => prev.filter((u) => String(u._id) !== String(targetUserId)));
       }
     } catch (err) {
       // Ignore
@@ -350,25 +362,38 @@ const AgentDashboard = ({
                           </div>
                         </div>
 
-                        {/* Bouton rapide "Passer en BDE" si étudiant */}
-                        {u.role === 'user' && (
-                          <button
-                            type="button"
-                            onClick={() => handleRoleChange(u._id, 'bde')}
-                            className="px-3 py-1.5 rounded-xl bg-purple-500 hover:bg-purple-400 text-white text-[11px] font-extrabold shrink-0 shadow-md shadow-purple-500/20"
-                          >
-                            🎉 Passer en BDE
-                          </button>
-                        )}
-                        {u.role === 'bde' && (
-                          <button
-                            type="button"
-                            onClick={() => handleRoleChange(u._id, 'user')}
-                            className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-300 text-[10px] font-bold shrink-0"
-                          >
-                            Repasser Étudiant
-                          </button>
-                        )}
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {/* Bouton rapide "Passer en BDE" si étudiant */}
+                          {u.role === 'user' && (
+                            <button
+                              type="button"
+                              onClick={() => handleRoleChange(u._id, 'bde')}
+                              className="px-3 py-1.5 rounded-xl bg-purple-500 hover:bg-purple-400 text-white text-[11px] font-extrabold shadow-md shadow-purple-500/20"
+                            >
+                              🎉 Passer en BDE
+                            </button>
+                          )}
+                          {u.role === 'bde' && (
+                            <button
+                              type="button"
+                              onClick={() => handleRoleChange(u._id, 'user')}
+                              className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-300 text-[10px] font-bold"
+                            >
+                              Repasser Étudiant
+                            </button>
+                          )}
+
+                          {!isMe && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteUser(u._id)}
+                              title="Supprimer ce compte utilisateur"
+                              className="p-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 transition-colors"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
                       </div>
 
                       {/* Sélecteur complet des 4 rôles */}

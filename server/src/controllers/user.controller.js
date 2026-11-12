@@ -475,6 +475,48 @@ exports.updateUserRoleByAdmin = async (req, res) => {
   }
 };
 
+/**
+ * Permet à un administrateur de supprimer un compte utilisateur (et ses notifications)
+ */
+exports.deleteUserByAdmin = async (req, res) => {
+  try {
+    if (req.user.role !== 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Seul un administrateur peut supprimer un compte.',
+      });
+    }
+
+    if (String(req.params.id) === String(req.user._id)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Vous ne pouvez pas supprimer votre propre compte administrateur actif.',
+      });
+    }
+
+    const deleted = await User.findByIdAndDelete(req.params.id);
+    if (!deleted) {
+      return res.status(404).json({
+        success: false,
+        message: 'Utilisateur introuvable.',
+      });
+    }
+
+    await Notification.deleteMany({ id_user: deleted._id });
+
+    res.json({
+      success: true,
+      message: `Utilisateur @${deleted.nickname} supprimé.`,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Erreur lors de la suppression du compte.',
+      error: error.message,
+    });
+  }
+};
+
 
 
 

@@ -15,6 +15,7 @@ router.patch('/notifications/read-all', authenticate, userController.markAllNoti
 router.patch('/notifications/:id/read', authenticate, userController.markSingleNotificationRead);
 router.get('/admin/list', authenticate, userController.getAllUsersForAdmin);
 router.patch('/:id/role', authenticate, userController.updateUserRoleByAdmin);
+router.delete('/:id', authenticate, userController.deleteUserByAdmin);
 
 module.exports = router;
 
