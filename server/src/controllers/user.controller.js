@@ -518,14 +518,14 @@ exports.deleteUserByAdmin = async (req, res) => {
 };
 
 /**
- * Permet à un administrateur d'envoyer une notification globale d'information (sans créer de Push sur la carte)
+ * Permet à un administrateur ou un membre du BDE d'envoyer une notification globale d'information (sans créer de Push sur la carte)
  */
 exports.sendGlobalBroadcast = async (req, res) => {
   try {
-    if (req.user.role !== 'admin') {
+    if (!['admin', 'bde'].includes(req.user.role)) {
       return res.status(403).json({
         success: false,
-        message: 'Seule la Direction (Admin) peut envoyer une notification globale.',
+        message: 'Seule la Direction (Admin) ou le BDE peut envoyer une notification globale.',
       });
     }
 
@@ -552,9 +552,12 @@ exports.sendGlobalBroadcast = async (req, res) => {
 
     const cleanTitle = title.trim();
     const cleanMsg = message.trim();
+    const senderPrefix =
+      req.user.role === 'bde' ? "🎉 BDE L'IDEM" : "📢 Direction L'IDEM";
+
     const formattedLabel = cleanTitle
-      ? `📢 Direction L'IDEM — ${cleanTitle}${cleanMsg ? `\n${cleanMsg}` : ''}`
-      : `📢 Direction L'IDEM : ${cleanMsg}`;
+      ? `${senderPrefix} — ${cleanTitle}${cleanMsg ? `\n${cleanMsg}` : ''}`
+      : `${senderPrefix} : ${cleanMsg}`;
 
     const notifsToInsert = recipients.map((u) => ({
       id_user: u._id,

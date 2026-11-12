@@ -38,7 +38,11 @@ const AgentDashboard = ({
   onLogout,
 }) => {
   const isAdmin = currentUser?.role === 'admin';
-  const [mainTab, setMainTab] = useState('incidents'); // 'incidents' | 'broadcast' | 'roles'
+  const isBde = currentUser?.role === 'bde';
+  const [mainTab, setMainTab] = useState(
+    currentUser?.role === 'bde' ? 'broadcast' : 'incidents'
+  ); // 'incidents' | 'broadcast' | 'roles'
+  const effectiveTab = isBde ? 'broadcast' : mainTab;
   const [statusFilter, setStatusFilter] = useState('all');
 
   // Diffusion de notification globale sans Push (Admin)
@@ -171,12 +175,14 @@ const AgentDashboard = ({
               <h3 className="text-sm font-extrabold tracking-tight text-white">
                 {isAdmin
                   ? '👑 Administration & Maintenance Campus'
+                  : isBde
+                  ? '🎉 Espace BDE — Diffusion Campus'
                   : '🛠️ Poste de Maintenance Technique'}
               </h3>
               <p className="text-[11px] text-slate-400">
-                {mainTab === 'incidents'
+                {effectiveTab === 'incidents'
                   ? 'Pannes triées par nombre de Boosts étudiants'
-                  : mainTab === 'broadcast'
+                  : effectiveTab === 'broadcast'
                   ? 'Diffusez une information en direct sans Push sur la carte'
                   : 'Gérez les rôles des membres du campus'}
               </p>
@@ -259,7 +265,7 @@ const AgentDashboard = ({
         {/* =====================================================================
             ONGLET 1 : GESTION DES PANNES (AGENT & ADMIN)
            ===================================================================== */}
-        {mainTab === 'incidents' ? (
+        {effectiveTab === 'incidents' ? (
           <div className="flex-1 flex flex-col overflow-hidden p-4 space-y-3">
             {/* Filtres rapides par statut de panne */}
             <div className="flex gap-2 overflow-x-auto no-scrollbar shrink-0">
@@ -375,9 +381,9 @@ const AgentDashboard = ({
               )}
             </div>
           </div>
-        ) : mainTab === 'broadcast' ? (
+        ) : effectiveTab === 'broadcast' ? (
           /* =====================================================================
-              ONGLET 2 : DIFFUSER UNE NOTIFICATION GLOBALE SANS PUSH (ADMIN)
+              ONGLET 2 : DIFFUSER UNE NOTIFICATION GLOBALE SANS PUSH (ADMIN & BDE)
              ===================================================================== */
           <form
             onSubmit={handleSendBroadcast}
