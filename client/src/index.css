@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100dvh;
+    width: 100vw;
+    margin: 0;
+    padding: 0;
+    background-color: #0f1115;
+    color: #f8fafc;
+    overflow: hidden;
+  }
+}
+
+/* Styles personnalisés pour les pins animés Campush sur Leaflet */
+@keyframes campush-pulse {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.7);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 14px rgba(225, 29, 72, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(225, 29, 72, 0);
+  }
+}
+
+@keyframes radar-pulse {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75);
+  }
+  70% {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 12px rgba(16, 185, 129, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+.pin-pulse-red {
+  animation: campush-pulse 2s infinite;
+}
+
+.pin-pulse-radar {
+  animation: radar-pulse 2s infinite;
+}
+
+/* Surcharge sombre pour les contrôles et popups Leaflet */
+.leaflet-container {
+  background: #0f1115 !important;
+  font-family: inherit;
+}
+
+.leaflet-control-attribution {
+  background: rgba(15, 17, 21, 0.75) !important;
+  color: #94a3b8 !important;
+  font-size: 10px !important;
+  backdrop-filter: blur(6px);
+}
+
+.leaflet-control-attribution a {
+  color: #10b981 !important;
+}
+
