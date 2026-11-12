@@ -140,6 +140,18 @@ const setupSockets = (io) => {
       }
     });
 
+    // 4. Indicateur "est en train d'écrire..." en temps réel dans le Chat
+    socket.on('chat:typing', ({ conversationId, recipientId, isTyping }) => {
+      if (!recipientId || !conversationId) return;
+      io.to(`user:${recipientId}`).emit('chat:typing', {
+        conversationId,
+        userId,
+        prenom: user.prenom,
+        nickname: user.nickname,
+        isTyping: Boolean(isTyping),
+      });
+    });
+
     socket.on('disconnect', () => {
       // On retire l'utilisateur de la carte temps réel lorsqu'il ferme l'application
       if (activeRadarUsers.has(userId)) {

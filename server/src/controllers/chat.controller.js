@@ -3,7 +3,7 @@ const Message = require('../models/Message.model');
 const Notification = require('../models/Notification.model');
 
 /**
- * Liste les conversations actives de l'utilisateur connecté
+ * Liste les conversations actives de l'utilisateur connecté avec compteur de non-lus et dernier message
  */
 exports.getConversations = async (req, res) => {
   try {
@@ -11,13 +11,48 @@ exports.getConversations = async (req, res) => {
       participants: req.user._id,
       isActive: true,
     })
-      .populate('participants', 'prenom nom nickname role avatar')
-      .populate('id_signalement')
-      .sort({ createdAt: -1 });
+      .populate('participants', 'prenom nom nickname role avatar filiere telephone isRadarActive')
+      .populate('id_signalement', 'title type')
+      .sort({ updatedAt: -1, createdAt: -1 });
+
+    // Calcul du nombre de messages non lus par conversation
+    const enriched = await Promise.all(
+      conversations.map(async (conv) => {
+        const unreadCount = await Message.countDocuments({
+          id_conversation: conv._id,
+          id_sender: { $ne: req.user._id },
+          readAt: null,
+          isActive: true,
+        });
+
+        let lastMsg = conv.lastMessage;
+        if (!lastMsg || !lastMsg.createdAt) {
+          const latest = await Message.findOne({
+            id_conversation: conv._id,
+            isActive: true,
+          })
+            .sort({ createdAt: -1 })
+            .select('content id_sender createdAt');
+          if (latest) {
+            lastMsg = {
+              content: latest.content,
+              id_sender: latest.id_sender,
+              createdAt: latest.createdAt,
+            };
+          }
+        }
+
+        return {
+          ...conv.toObject(),
+          unreadCount,
+          lastMessage: lastMsg,
+        };
+      })
+    );
 
     res.json({
       success: true,
-      conversations,
+      conversations: enriched,
     });
   } catch (error) {
     res.status(500).json({
@@ -50,8 +85,8 @@ exports.getOrCreateConversation = async (req, res) => {
     }
 
     let conversation = await Conversation.findOne(query)
-      .populate('participants', 'prenom nom nickname role avatar')
-      .populate('id_signalement');
+      .populate('participants', 'prenom nom nickname role avatar filiere telephone isRadarActive')
+      .populate('id_signalement', 'title type');
 
     if (!conversation) {
       const created = await Conversation.create({
@@ -61,13 +96,16 @@ exports.getOrCreateConversation = async (req, res) => {
       });
 
       conversation = await Conversation.findById(created._id)
-        .populate('participants', 'prenom nom nickname role avatar')
-        .populate('id_signalement');
+        .populate('participants', 'prenom nom nickname role avatar filiere telephone isRadarActive')
+        .populate('id_signalement', 'title type');
     }
 
     res.json({
       success: true,
-      conversation,
+      conversation: {
+        ...conversation.toObject(),
+        unreadCount: 0,
+      },
     });
   } catch (error) {
     res.status(500).json({
@@ -122,15 +160,17 @@ exports.getMessages = async (req, res) => {
 };
 
 /**
- * Envoie un message dans une conversation et notifie en temps réel via Socket.io
+ * Envoie un message (texte et/ou image) dans une conversation et notifie en temps réel via Socket.io
  */
 exports.sendMessage = async (req, res) => {
   try {
-    const { content, metadata } = req.body;
-    if (!content || !content.trim()) {
+    const rawContent = req.body.content ? req.body.content.trim() : '';
+    const imageUrl = req.file ? `/uploads/${req.file.filename}` : null;
+
+    if (!rawContent && !imageUrl) {
       return res.status(400).json({
         success: false,
-        message: 'Le message ne peut pas être vide.',
+        message: 'Le message ou la photo est requis.',
       });
     }
 
@@ -152,24 +192,42 @@ exports.sendMessage = async (req, res) => {
       });
     }
 
+    const finalContent = rawContent || '📷 Photo envoyée';
+    const finalMetadata = {
+      ...(req.body.metadata && typeof req.body.metadata === 'object' ? req.body.metadata : {}),
+      ...(imageUrl ? { imageUrl } : {}),
+    };
+
     const message = await Message.create({
       id_conversation: conversation._id,
       id_sender: req.user._id,
-      content: content.trim(),
-      metadata: metadata || null,
+      content: finalContent,
+      metadata: Object.keys(finalMetadata).length > 0 ? finalMetadata : null,
       isActive: true,
     });
+
+    conversation.lastMessage = {
+      content: finalContent,
+      id_sender: req.user._id,
+      createdAt: message.createdAt,
+    };
+    await conversation.save();
 
     const populatedMessage = await Message.findById(message._id).populate(
       'id_sender',
       'prenom nom nickname role avatar'
     );
 
+    const populatedConv = await Conversation.findById(conversation._id)
+      .populate('participants', 'prenom nom nickname role avatar filiere telephone isRadarActive')
+      .populate('id_signalement', 'title type');
+
     const io = req.app.get('io');
     if (io) {
       for (const participantId of conversation.participants) {
         io.to(`user:${participantId}`).emit('chat:newMessage', {
           conversationId: conversation._id,
+          conversation: populatedConv,
           message: populatedMessage,
         });
 
@@ -177,9 +235,7 @@ exports.sendMessage = async (req, res) => {
           const notif = await Notification.create({
             id_user: participantId,
             id_signalement: conversation.id_signalement || null,
-            label: `💬 Nouveau message de ${req.user.prenom} (@${req.user.nickname}) : "${content
-              .trim()
-              .slice(0, 45)}..."`,
+            label: `💬 ${req.user.prenom} (@${req.user.nickname}) : "${finalContent.slice(0, 45)}"`,
             isOpen: false,
           });
           io.to(`user:${participantId}`).emit('notif:received', notif);
@@ -190,6 +246,7 @@ exports.sendMessage = async (req, res) => {
     res.status(201).json({
       success: true,
       message: populatedMessage,
+      conversation: populatedConv,
     });
   } catch (error) {
     res.status(500).json({
@@ -199,4 +256,52 @@ exports.sendMessage = async (req, res) => {
     });
   }
 };
+
+/**
+ * Marque tous les messages reçus d'une conversation comme lus (readAt)
+ */
+exports.markConversationRead = async (req, res) => {
+  try {
+    const conversation = await Conversation.findById(req.params.id);
+    if (!conversation || !conversation.isActive) {
+      return res.status(404).json({
+        success: false,
+        message: 'Conversation introuvable.',
+      });
+    }
+
+    const now = new Date();
+    await Message.updateMany(
+      {
+        id_conversation: conversation._id,
+        id_sender: { $ne: req.user._id },
+        readAt: null,
+      },
+      { $set: { readAt: now } }
+    );
+
+    const io = req.app.get('io');
+    if (io) {
+      for (const participantId of conversation.participants) {
+        io.to(`user:${participantId}`).emit('chat:messagesRead', {
+          conversationId: conversation._id,
+          readerId: req.user._id,
+          readAt: now,
+        });
+      }
+    }
+
+    res.json({
+      success: true,
+      readAt: now,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Erreur lors du marquage des messages comme lus.',
+      error: error.message,
+    });
+  }
+};
+
 

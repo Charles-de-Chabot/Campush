@@ -204,4 +204,150 @@ exports.updateProfileAndSettings = async (req, res) => {
   }
 };
 
+/**
+ * Recherche des membres du campus (par pseudo, prénom, nom, filière ou rôle)
+ */
+exports.searchUsers = async (req, res) => {
+  try {
+    const { q = '', role = 'all' } = req.query;
+    const filter = {
+      _id: { $ne: req.user._id },
+      isActive: true,
+    };
+
+    if (role && role !== 'all') {
+      if (role === 'staff_admin') {
+        filter.role = { $in: ['agent', 'admin'] };
+      } else {
+        filter.role = role;
+      }
+    }
+
+    if (q && q.trim()) {
+      const regex = new RegExp(q.trim().replace(/^@/, ''), 'i');
+      filter.$or = [
+        { nickname: regex },
+        { prenom: regex },
+        { nom: regex },
+        { filiere: regex },
+      ];
+    }
+
+    const users = await User.find(filter)
+      .select('prenom nom nickname role avatar filiere telephone isRadarActive id_building updatedAt')
+      .populate('id_building', 'label')
+      .sort({ isRadarActive: -1, prenom: 1 })
+      .limit(40);
+
+    const favSet = new Set((req.user.favorites || []).map((id) => String(id)));
+
+    const enriched = users.map((u) => ({
+      ...u.toObject(),
+      isFavorite: favSet.has(String(u._id)),
+    }));
+
+    // Trie les favoris en premier
+    enriched.sort((a, b) => Number(b.isFavorite) - Number(a.isFavorite));
+
+    res.json({
+      success: true,
+      users: enriched,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Erreur lors de la recherche des utilisateurs.',
+      error: error.message,
+    });
+  }
+};
+
+/**
+ * Récupère la liste détaillée des favoris de l'utilisateur connecté
+ */
+exports.getFavorites = async (req, res) => {
+  try {
+    const me = await User.findById(req.user._id).populate({
+      path: 'favorites',
+      match: { isActive: true },
+      select: 'prenom nom nickname role avatar filiere telephone isRadarActive id_building updatedAt',
+      populate: { path: 'id_building', select: 'label' },
+    });
+
+    res.json({
+      success: true,
+      favorites: (me?.favorites || []).map((u) => ({
+        ...u.toObject(),
+        isFavorite: true,
+      })),
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Erreur lors de la récupération des favoris.',
+      error: error.message,
+    });
+  }
+};
+
+/**
+ * Ajoute ou retire un utilisateur des favoris (toggle)
+ */
+exports.toggleFavorite = async (req, res) => {
+  try {
+    const { targetId } = req.params;
+    if (String(targetId) === String(req.user._id)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Vous ne pouvez pas vous ajouter vous-même en favori.',
+      });
+    }
+
+    const targetUser = await User.findById(targetId);
+    if (!targetUser || !targetUser.isActive) {
+      return res.status(404).json({
+        success: false,
+        message: 'Utilisateur introuvable.',
+      });
+    }
+
+    const currentFavs = (req.user.favorites || []).map((id) => String(id));
+    const exists = currentFavs.includes(String(targetId));
+
+    if (exists) {
+      req.user.favorites = (req.user.favorites || []).filter(
+        (id) => String(id) !== String(targetId)
+      );
+    } else {
+      req.user.favorites = [...(req.user.favorites || []), targetUser._id];
+    }
+
+    await req.user.save();
+
+    const populatedMe = await User.findById(req.user._id).populate({
+      path: 'favorites',
+      match: { isActive: true },
+      select: 'prenom nom nickname role avatar filiere telephone isRadarActive id_building updatedAt',
+      populate: { path: 'id_building', select: 'label' },
+    });
+
+    res.json({
+      success: true,
+      isFavorite: !exists,
+      favoritesIds: req.user.favorites,
+      favorites: (populatedMe?.favorites || []).map((u) => ({
+        ...u.toObject(),
+        isFavorite: true,
+      })),
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Erreur lors de la mise à jour des favoris.',
+      error: error.message,
+    });
+  }
+};
+
+
 

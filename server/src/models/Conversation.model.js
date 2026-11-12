@@ -14,13 +14,18 @@ const ConversationSchema = new mongoose.Schema(
       ref: 'Signalment',
       default: null,
     },
+    lastMessage: {
+      content: { type: String, default: '' },
+      id_sender: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+      createdAt: { type: Date, default: null },
+    },
     isActive: {
       type: Boolean,
       default: true,
     },
   },
   {
-    timestamps: { createdAt: true, updatedAt: false },
+    timestamps: true,
     collection: 'conversations',
   }
 );

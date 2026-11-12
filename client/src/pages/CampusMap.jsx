@@ -289,6 +289,21 @@ const CampusMap = () => {
     }
   };
 
+  const handleOpenDirectChatWithUser = async (targetUser) => {
+    try {
+      const { data } = await api.post('/chat/conversations', {
+        recipientId: targetUser._id,
+      });
+      if (data.success) {
+        setActiveConversation(data.conversation);
+        setSelectedPush(null);
+        setActiveTab('chat');
+      }
+    } catch (err) {
+      console.error('Erreur ouverture chat direct :', err.message);
+    }
+  };
+
   const handleMarkNotificationsRead = async () => {
     try {
       await api.patch('/users/notifications/read-all');
@@ -338,6 +353,7 @@ const CampusMap = () => {
           setSelectedPush(push);
         }}
         onSelectBuilding={handleSelectBuilding}
+        onSelectRadarUser={handleOpenDirectChatWithUser}
         onMapClick={handleMapClick}
         onUserDrag={(lat, lng, isFinal) => updateSimulatedUserPosition(lat, lng, isFinal)}
       />
@@ -405,6 +421,7 @@ const CampusMap = () => {
         isOpen={activeTab === 'chat'}
         onClose={() => setActiveTab('map')}
         currentUser={user}
+        onUpdateCurrentUser={setUser}
         activeConversation={activeConversation}
         setActiveConversation={setActiveConversation}
         notifications={notifications}

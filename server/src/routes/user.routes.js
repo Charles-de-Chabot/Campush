@@ -5,6 +5,9 @@ const { authenticate } = require('../middleware/auth.middleware');
 const upload = require('../middleware/upload.middleware');
 
 router.patch('/profile', authenticate, upload.single('avatar'), userController.updateProfileAndSettings);
+router.get('/search', authenticate, userController.searchUsers);
+router.get('/favorites', authenticate, userController.getFavorites);
+router.post('/favorites/:targetId', authenticate, userController.toggleFavorite);
 router.patch('/radar', authenticate, userController.updateRadarAndPosition);
 router.get('/radar', authenticate, userController.getActiveRadarUsers);
 router.get('/notifications', authenticate, userController.getMyNotifications);

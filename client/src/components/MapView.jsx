@@ -170,6 +170,7 @@ const MapView = ({
   selectedPush,
   onSelectPush,
   onSelectBuilding,
+  onSelectRadarUser,
   onMapClick,
   onUserDrag,
 }) => {
@@ -326,6 +327,13 @@ const MapView = ({
                 key={`radar-${ru._id}`}
                 position={[lat, lng]}
                 icon={createRadarUserIcon(ru, false)}
+                eventHandlers={{
+                  click: (e) => {
+                    L.DomEvent.stopPropagation(e);
+                    triggerHaptic(35);
+                    if (onSelectRadarUser) onSelectRadarUser(ru);
+                  },
+                }}
               />
             );
           })}

@@ -44,6 +44,12 @@ const UserSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    favorites: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+      },
+    ],
     preferences: {
       notifications: {
         pushEnabled: { type: Boolean, default: true },
