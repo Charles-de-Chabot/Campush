@@ -343,13 +343,19 @@ const CampusMap = () => {
         !isUserInsideCampus ? 'ring-4 ring-inset ring-[#E11D48]' : ''
       }`}
     >
-      {/* 1. Barre supérieure : Identité + Statut Géofencing + Filtres rapides (Chips) */}
+      {/* 1. Barre supérieure : Identité + Statut Géofencing + Réglages + Filtres rapides */}
       <FilterChips
         activeFilter={activeFilter}
         onSelectFilter={setActiveFilter}
         currentBuilding={activeBuilding || detectedUserBuilding}
         isUserInsideCampus={isUserInsideCampus}
         totalVisiblePushes={visiblePushes.length}
+        isSettingsOpen={activeTab === 'settings'}
+        onOpenSettings={() => {
+          setSelectedPush(null);
+          setIsCreatePushOpen(false);
+          setActiveTab((prev) => (prev === 'settings' ? 'map' : 'settings'));
+        }}
       />
 
       {/* 2. Carte Interactive Plein Écran (100dvh) */}

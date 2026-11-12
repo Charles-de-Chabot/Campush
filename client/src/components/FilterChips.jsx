@@ -6,6 +6,7 @@ import {
   Megaphone,
   Layers,
   ChevronDown,
+  Settings,
 } from 'lucide-react';
 import { triggerHaptic } from '../utils/campusGeo';
 
@@ -71,6 +72,8 @@ const FilterChips = ({
   currentBuilding,
   isUserInsideCampus,
   totalVisiblePushes,
+  onOpenSettings,
+  isSettingsOpen = false,
 }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
@@ -81,9 +84,9 @@ const FilterChips = ({
 
   return (
     <div className="fixed top-3 left-3 right-3 z-[500] flex flex-col items-start gap-2 pointer-events-none">
-      {/* Ligne supérieure : Logo Campush + Compteur simple + Nom du bâtiment en texte coloré */}
-      <div className="w-full flex items-center justify-between gap-3">
-        <div className="pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-[#181B22]/85 backdrop-blur-md border border-white/10 shadow-xl">
+      {/* Ligne supérieure : Logo Campush + Compteur simple + Nom du bâtiment + Bouton Réglages */}
+      <div className="w-full flex items-center justify-between gap-2">
+        <div className="pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-[#181B22]/85 backdrop-blur-md border border-white/10 shadow-xl shrink-0">
           <span className="relative flex h-2.5 w-2.5">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-500 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#E11D48]"></span>
@@ -96,25 +99,43 @@ const FilterChips = ({
           </span>
         </div>
 
-        {/* Pastille du bâtiment / zone en haut à droite, de la même couleur que son polygone */}
-        <div
-          style={{
-            color: zoneColor,
-            borderColor: `${zoneColor}55`,
-          }}
-          className="pointer-events-auto flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-[#181B22]/85 backdrop-blur-md border text-xs font-extrabold tracking-wide shadow-xl truncate max-w-[190px] sm:max-w-[260px]"
-        >
-          <span
-            style={{ backgroundColor: zoneColor }}
-            className="w-2 h-2 rounded-full shrink-0"
-          />
-          <span className="truncate">
-            {!isUserInsideCampus
-              ? 'Hors-Zone Campus'
-              : currentBuilding
-              ? currentBuilding.label
-              : 'Campus L’IDEM'}
-          </span>
+        {/* Pastille du bâtiment / zone + Bouton Réglages en haut à droite */}
+        <div className="pointer-events-auto flex items-center gap-1.5 min-w-0">
+          <div
+            style={{
+              color: zoneColor,
+              borderColor: `${zoneColor}55`,
+            }}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-[#181B22]/85 backdrop-blur-md border text-xs font-extrabold tracking-wide shadow-xl truncate max-w-[155px] sm:max-w-[240px]"
+          >
+            <span
+              style={{ backgroundColor: zoneColor }}
+              className="w-2 h-2 rounded-full shrink-0"
+            />
+            <span className="truncate">
+              {!isUserInsideCampus
+                ? 'Hors-Zone Campus'
+                : currentBuilding
+                ? currentBuilding.label
+                : 'Campus L’IDEM'}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic(30);
+              onOpenSettings?.();
+            }}
+            title="Profil & Réglages"
+            className={`p-2 rounded-2xl backdrop-blur-md border shadow-xl transition-all shrink-0 ${
+              isSettingsOpen
+                ? 'bg-[#10B981]/20 border-[#10B981]/50 text-[#10B981]'
+                : 'bg-[#181B22]/85 border-white/10 text-slate-300 hover:text-white'
+            }`}
+          >
+            <Settings className="w-4 h-4" />
+          </button>
         </div>
       </div>
 
