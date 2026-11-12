@@ -1,36 +1,23 @@
 import axios from 'axios';
 
 /**
- * Adapte automatiquement l'URL du backend si l'application est ouverte depuis un smartphone
- * sur le réseau local (ex: http://192.168.1.25:5173 -> appelle http://192.168.1.25:5000)
+ * Si on ouvre l'application depuis un tunnel HTTPS (ex: localhost.run / cloudflared en 4G/5G)
+ * ou depuis une IP distante, on passe par le proxy Vite du même domaine (/api, /uploads, /socket.io)
+ * pour qu'un seul tunnel sur le port 5173 suffise !
  */
-export function resolveBackendHostUrl(rawUrl, fallbackPort = 5000) {
-  const currentHost =
-    typeof window !== 'undefined' && window.location?.hostname
-      ? window.location.hostname
-      : 'localhost';
+const isLocalhost =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 
-  if (!rawUrl) {
-    return `http://${currentHost}:${fallbackPort}`;
-  }
+const API_URL = isLocalhost
+  ? import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+  : '/api';
 
-  if (currentHost !== 'localhost' && currentHost !== '127.0.0.1') {
-    return rawUrl.replace(/localhost|127\.0\.0\.1/g, currentHost);
-  }
-
-  return rawUrl;
-}
-
-const API_URL = resolveBackendHostUrl(
-  import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
-);
-
-// Base du serveur backend (sans /api ni /uploads final pour éviter tout doublon /uploads/uploads)
-const rawUploadsBase = resolveBackendHostUrl(
-  import.meta.env.VITE_UPLOADS_URL ||
+const rawUploadsBase = isLocalhost
+  ? import.meta.env.VITE_UPLOADS_URL ||
     API_URL.replace(/\/api\/?$/, '') ||
     'http://localhost:5000'
-);
+  : '';
 
 export const UPLOADS_BASE_URL = rawUploadsBase.replace(/\/uploads\/?$/, '').replace(/\/$/, '');
 

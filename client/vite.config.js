@@ -11,5 +11,20 @@ export default defineConfig({
     watch: {
       usePolling: true, // Garantit le hot-reload sous Docker / WSL2
     },
+    proxy: {
+      '/api': {
+        target: 'http://server:5000',
+        changeOrigin: true,
+      },
+      '/uploads': {
+        target: 'http://server:5000',
+        changeOrigin: true,
+      },
+      '/socket.io': {
+        target: 'http://server:5000',
+        ws: true,
+        changeOrigin: true,
+      },
+    },
   },
 });
