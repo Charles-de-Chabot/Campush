@@ -212,14 +212,17 @@ const MapView = ({
           const leafletCoords = geoJsonRingToLeaflet(ring);
           const isSelected = activeBuilding?._id === building._id;
           const isMultiFloor = building.floors && building.floors.length > 1;
+          const lowerLabel = (building.label || '').toLowerCase();
 
-          const zoneColor = isSelected
-            ? '#10B981'
-            : isMultiFloor
-            ? '#3B82F6'
-            : building.label.toLowerCase().includes('parking')
-            ? '#F59E0B'
-            : '#64748B';
+          const zoneColor = isMultiFloor
+            ? '#3B82F6' // Bleu Électrique (Bâtiment Principal)
+            : lowerLabel.includes('studio')
+            ? '#A855F7' // Violet (Studios)
+            : lowerLabel.includes('caf')
+            ? '#06B6D4' // Cyan / Turquoise (Cafétéria)
+            : lowerLabel.includes('parking')
+            ? '#F59E0B' // Ambre / Or (Parking Étudiant)
+            : '#10B981';
 
           return (
             <Polygon
@@ -234,9 +237,9 @@ const MapView = ({
               }}
               pathOptions={{
                 color: zoneColor,
-                weight: isSelected ? 3 : 2,
+                weight: isSelected ? 3.5 : 2,
                 fillColor: zoneColor,
-                fillOpacity: isSelected ? 0.22 : 0.11,
+                fillOpacity: isSelected ? 0.25 : 0.13,
               }}
             >
               <Tooltip

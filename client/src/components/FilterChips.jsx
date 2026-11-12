@@ -51,12 +51,18 @@ const getZoneTextColor = (currentBuilding, isUserInsideCampus) => {
 
   const label = (currentBuilding.label || '').toLowerCase();
   if (currentBuilding.floors && currentBuilding.floors.length > 1) {
-    return '#3B82F6'; // Bleu (Bâtiment Principal)
+    return '#3B82F6'; // Bleu Électrique (Bâtiment Principal)
+  }
+  if (label.includes('studio')) {
+    return '#A855F7'; // Violet (Studios)
+  }
+  if (label.includes('caf')) {
+    return '#06B6D4'; // Cyan / Turquoise (Cafétéria)
   }
   if (label.includes('parking')) {
-    return '#F59E0B'; // Ambre (Parking Étudiant)
+    return '#F59E0B'; // Ambre / Or (Parking Étudiant)
   }
-  return '#94A3B8'; // Slate clair (Studios & Cafétéria)
+  return '#10B981';
 };
 
 const FilterChips = ({
@@ -90,19 +96,25 @@ const FilterChips = ({
           </span>
         </div>
 
-        {/* Nom du bâtiment / zone sans capsule, de la même couleur que son polygone */}
+        {/* Pastille du bâtiment / zone en haut à droite, de la même couleur que son polygone */}
         <div
           style={{
             color: zoneColor,
-            textShadow: '0 2px 8px rgba(0,0,0,0.95), 0 0 4px rgba(0,0,0,0.8)',
+            borderColor: `${zoneColor}55`,
           }}
-          className="text-xs sm:text-sm font-extrabold tracking-wide text-right truncate max-w-[190px] sm:max-w-[260px]"
+          className="pointer-events-auto flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-[#181B22]/85 backdrop-blur-md border text-xs font-extrabold tracking-wide shadow-xl truncate max-w-[190px] sm:max-w-[260px]"
         >
-          {!isUserInsideCampus
-            ? 'Hors-Zone Campus'
-            : currentBuilding
-            ? currentBuilding.label
-            : 'Campus L’IDEM'}
+          <span
+            style={{ backgroundColor: zoneColor }}
+            className="w-2 h-2 rounded-full shrink-0"
+          />
+          <span className="truncate">
+            {!isUserInsideCampus
+              ? 'Hors-Zone Campus'
+              : currentBuilding
+              ? currentBuilding.label
+              : 'Campus L’IDEM'}
+          </span>
         </div>
       </div>
 
