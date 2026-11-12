@@ -73,48 +73,34 @@ const createPushIcon = (push, isSelected) => {
 };
 
 /**
- * Fabrique un avatar HTML sur la carte pour un utilisateur en Mode Radar
+ * Fabrique un point lumineux compact sur la carte pour un utilisateur (couleur selon son rôle + @nickname dessous)
  */
 const createRadarUserIcon = (radarUser, isCurrentUser, isSimulatingMove = false) => {
-  const initials = `${radarUser.prenom?.[0] || ''}${radarUser.nom?.[0] || ''}`.toUpperCase();
-  const avatarSrc = radarUser.avatar ? resolveMediaUrl(radarUser.avatar) : null;
-  const ringColor = isCurrentUser
-    ? '#3B82F6'
-    : radarUser.role === 'agent'
-    ? '#F59E0B'
-    : radarUser.role === 'bde' || radarUser.role === 'admin'
-    ? '#3B82F6'
-    : '#10B981';
+  const roleColors = {
+    user: '#10B981', // Vert Émeraude (Étudiant)
+    bde: '#A855F7', // Violet (BDE)
+    agent: '#F59E0B', // Ambre / Orange (Agent Technique)
+    admin: '#3B82F6', // Bleu Électrique (Direction / Admin)
+  };
 
-  const cursorStyle = isCurrentUser ? 'cursor: grab;' : '';
+  const dotColor = roleColors[radarUser.role] || '#10B981';
+  const cursorStyle = isCurrentUser ? 'cursor: grab;' : 'cursor: pointer;';
   const showNick = radarUser.showNicknameOnRadar !== false && radarUser.nickname;
   const displayName = showNick ? `@${radarUser.nickname}` : radarUser.prenom;
-  const badgeText = isCurrentUser
-    ? isSimulatingMove
-      ? '✥ Glissez-moi'
-      : showNick
-      ? `Moi (${displayName})`
-      : 'Moi (Glisser)'
-    : displayName;
-
-  const innerContent = avatarSrc
-    ? `<img src="${avatarSrc}" alt="" style="width: 100%; height: 100%; border-radius: 9999px; object-fit: cover;" />`
-    : initials || '👤';
+  const badgeText = isCurrentUser && isSimulatingMove ? '✥ Glissez' : displayName;
 
   return L.divIcon({
     className: 'custom-radar-avatar',
     html: `
       <div style="display: flex; flex-direction: column; align-items: center; ${cursorStyle}">
-        <div style="width: 36px; height: 36px; border-radius: 9999px; overflow: hidden; background: #181B22; border: 3px solid ${ringColor}; color: #fff; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 14px ${ringColor};" class="pin-pulse-radar">
-          ${innerContent}
-        </div>
-        <span style="margin-top: 2px; padding: 1px 6px; border-radius: 6px; background: rgba(15,17,21,0.92); color: #e2e8f0; font-size: 9px; font-weight: 700; white-space: nowrap; border: 1px solid ${ringColor}66;">
+        <div style="width: 14px; height: 14px; border-radius: 9999px; background: ${dotColor}; border: 2.5px solid #ffffff; box-shadow: 0 0 10px ${dotColor}, 0 2px 6px rgba(0,0,0,0.8);" class="pin-pulse-radar"></div>
+        <span style="margin-top: 2px; padding: 0.5px 5px; border-radius: 6px; background: rgba(15,17,21,0.88); color: #f1f5f9; font-size: 9px; font-weight: 700; white-space: nowrap; border: 1px solid ${dotColor}88;">
           ${badgeText}
         </span>
       </div>
     `,
-    iconSize: [64, 52],
-    iconAnchor: [32, 26],
+    iconSize: [48, 32],
+    iconAnchor: [24, 10],
   });
 };
 
@@ -173,16 +159,8 @@ const MapView = ({
   onSelectRadarUser,
   onMapClick,
   onUserDrag,
+  isDarkMap = true,
 }) => {
-  const [isDarkMap, setIsDarkMap] = React.useState(
-    () => currentUser?.preferences?.display?.defaultMapStyle !== 'light'
-  );
-
-  React.useEffect(() => {
-    if (currentUser?.preferences?.display?.defaultMapStyle) {
-      setIsDarkMap(currentUser.preferences.display.defaultMapStyle !== 'light');
-    }
-  }, [currentUser?.preferences?.display?.defaultMapStyle]);
   const globalRing =
     campusMap?.cartography?.coordinates?.[0] || FALLBACK_GLOBAL_GEOJSON_COORDS[0];
   const globalLeafletCoords = geoJsonRingToLeaflet(globalRing);
@@ -193,15 +171,6 @@ const MapView = ({
         isDarkMap ? 'campush-dark-tiles' : ''
       }`}
     >
-      {/* Bouton rapide Mode Sombre Tactical / Plan Clair OSM */}
-      <button
-        type="button"
-        onClick={() => setIsDarkMap((prev) => !prev)}
-        className="fixed right-3 bottom-24 z-[500] px-3 py-2 rounded-2xl bg-[#181B22]/90 backdrop-blur-md border border-white/10 text-[11px] font-bold text-slate-200 shadow-xl hover:text-white transition-all"
-      >
-        {isDarkMap ? '☀️ Plan Clair' : '🌙 Mode Tactical'}
-      </button>
-
       <MapContainer
         center={DEFAULT_CAMPUS_CENTER}
         zoom={Number(import.meta.env.VITE_MAP_DEFAULT_ZOOM) || 18}

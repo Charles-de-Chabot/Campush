@@ -50,6 +50,15 @@ const CampusMap = () => {
   const [isCreatePushOpen, setIsCreatePushOpen] = useState(false);
   const [isSimulatingMove, setIsSimulatingMove] = useState(false);
   const [activeConversation, setActiveConversation] = useState(null);
+  const [isDarkMap, setIsDarkMap] = useState(
+    () => user?.preferences?.display?.defaultMapStyle !== 'light'
+  );
+
+  useEffect(() => {
+    if (user?.preferences?.display?.defaultMapStyle) {
+      setIsDarkMap(user.preferences.display.defaultMapStyle !== 'light');
+    }
+  }, [user?.preferences?.display?.defaultMapStyle]);
 
   // 1. Chargement initial de la carte, des 4 bâtiments, des Pushes et des Notifications
   useEffect(() => {
@@ -179,9 +188,13 @@ const CampusMap = () => {
   // 5. Actions Utilisateur (Déplacement, Glisser-Déposer, Sélection d'Étage, Mode Radar)
   const updateSimulatedUserPosition = (lat, lng, emitSocket = true) => {
     setUserPosition([lat, lng]);
+    const b = detectBuilding(lat, lng, buildings);
+    setActiveBuilding(b);
+    if (!b || !b.floors || b.floors.length <= 1) {
+      setSelectedFloorId(null);
+    }
 
     if (emitSocket && socket && user?.isRadarActive) {
-      const b = detectBuilding(lat, lng, buildings);
       const defaultFloor = b?.floors?.find((f) => f.level === 0)?._id || null;
       socket.emit('radar:move', {
         lng,
@@ -205,12 +218,10 @@ const CampusMap = () => {
 
   const handleSelectBuilding = (building) => {
     setActiveBuilding(building);
+    // On reste par défaut sur la vue Globale RDC (selectedFloorId = null) ;
+    // la barre d'étages apparaît à droite uniquement si c'est le Bâtiment Principal.
     if (!building.floors || building.floors.length <= 1) {
       setSelectedFloorId(null);
-    } else {
-      // Sélectionne le RDC du Bâtiment Principal par défaut lors du clic, en déverrouillant 1E et 2E
-      const rdc = building.floors.find((f) => f.level === 0) || building.floors[0];
-      setSelectedFloorId(rdc?._id || null);
     }
   };
 
@@ -328,12 +339,6 @@ const CampusMap = () => {
         currentBuilding={activeBuilding || detectedUserBuilding}
         isUserInsideCampus={isUserInsideCampus}
         totalVisiblePushes={visiblePushes.length}
-        currentUser={user}
-        onOpenSettings={() => {
-          setSelectedPush(null);
-          setIsCreatePushOpen(false);
-          setActiveTab((prev) => (prev === 'settings' ? 'map' : 'settings'));
-        }}
       />
 
       {/* 2. Carte Interactive Plein Écran (100dvh) */}
@@ -347,6 +352,7 @@ const CampusMap = () => {
         isSimulatingMove={isSimulatingMove}
         activeBuilding={activeBuilding}
         selectedPush={selectedPush}
+        isDarkMap={isDarkMap}
         onSelectPush={(push) => {
           setActiveTab('map');
           setIsCreatePushOpen(false);
@@ -451,6 +457,7 @@ const CampusMap = () => {
         isOpen={activeTab === 'settings'}
         onClose={() => setActiveTab('map')}
         currentUser={user}
+        onMapStyleChange={setIsDarkMap}
         onUserUpdated={(updatedUser) => {
           setUser(updatedUser);
           if (socket) {
