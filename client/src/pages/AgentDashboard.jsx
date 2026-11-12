@@ -122,7 +122,7 @@ const AgentDashboard = ({
               <p className="text-[11px] text-slate-400">
                 {mainTab === 'incidents'
                   ? 'Pannes triées par nombre de Boosts étudiants'
-                  : 'Attribuez le rôle BDE aux étudiants (@lidem.school)'}
+                  : 'Gérez les rôles des membres du campus'}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -313,7 +313,7 @@ const AgentDashboard = ({
                 type="text"
                 value={userSearch}
                 onChange={(e) => setUserSearch(e.target.value)}
-                placeholder="Rechercher un étudiant (@nickname, nom, email @lidem.school)..."
+                placeholder="Rechercher un membre (@nickname, nom, email)..."
                 className="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-[#0F1115] border border-white/15 text-xs text-white focus:outline-none focus:border-purple-500"
               />
             </div>

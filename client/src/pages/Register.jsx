@@ -1,59 +1,7 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { MapPin, GraduationCap, ShieldCheck, Wrench, AlertCircle } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-
-/**
- * Détecte en direct le rôle qui sera attribué selon l'adresse email saisie :
- * - @lidem.school -> Étudiant (et futur membre BDE sur validation Admin)
- * - @lidem.eu     -> Admin / Professeur
- * - sans @lidem   -> Service de réparation / Maintenance
- */
-const detectRolePreview = (rawEmail = '') => {
-  const email = rawEmail.trim().toLowerCase();
-  if (!email || !email.includes('@')) return null;
-
-  if (email.endsWith('@lidem.school')) {
-    return {
-      valid: true,
-      role: 'user',
-      icon: GraduationCap,
-      title: 'Rôle attribué : Étudiant (@lidem.school)',
-      desc: "Membre du BDE ? Créez votre compte étudiant avec votre @lidem.school puis demandez à l'administrateur de vous passer en BDE.",
-      cls: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300',
-    };
-  }
-
-  if (email.endsWith('@lidem.eu')) {
-    return {
-      valid: true,
-      role: 'admin',
-      icon: ShieldCheck,
-      title: 'Rôle attribué : Admin & Professeur (@lidem.eu)',
-      desc: 'Accès Direction, annonces officielles et validation des membres BDE.',
-      cls: 'bg-blue-500/15 border-blue-500/30 text-blue-300',
-    };
-  }
-
-  if (!email.includes('@lidem')) {
-    return {
-      valid: true,
-      role: 'agent',
-      icon: Wrench,
-      title: 'Rôle attribué : Service de Réparation',
-      desc: 'Adresse externe détectée : accès au poste de maintenance technique du campus.',
-      cls: 'bg-amber-500/15 border-amber-500/30 text-amber-300',
-    };
-  }
-
-  return {
-    valid: false,
-    icon: AlertCircle,
-    title: "Domaine L'IDEM non reconnu",
-    desc: 'Utilisez @lidem.school (Étudiant) ou @lidem.eu (Admin / Professeur).',
-    cls: 'bg-rose-500/15 border-rose-500/30 text-rose-300',
-  };
-};
 
 const Register = () => {
   const { register } = useAuth();
@@ -68,15 +16,9 @@ const Register = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const rolePreview = useMemo(() => detectRolePreview(form.email), [form.email]);
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    if (rolePreview && !rolePreview.valid) {
-      setError(rolePreview.desc);
-      return;
-    }
     setLoading(true);
     try {
       await register(form);
@@ -97,7 +39,7 @@ const Register = () => {
           </div>
           <h1 className="text-xl font-extrabold text-white">Créer un compte</h1>
           <p className="text-xs text-slate-400 mt-1">
-            Renseignez votre adresse email de L'IDEM pour définir automatiquement votre accès
+            Renseignez votre adresse email de L'IDEM pour rejoindre le campus
           </p>
         </div>
 
@@ -151,7 +93,7 @@ const Register = () => {
 
           <div>
             <label className="block text-xs font-semibold text-slate-300 mb-1">
-              Adresse Email L'IDEM (ou email service réparation)
+              Email de L'IDEM
             </label>
             <input
               type="email"
@@ -161,25 +103,6 @@ const Register = () => {
               placeholder="prenom.nom@lidem.school"
               className="w-full px-3.5 py-2.5 rounded-2xl bg-[#0F1115] border border-white/15 text-xs text-white focus:outline-none focus:border-[#10B981]"
             />
-            <div className="mt-1.5 text-[10px] text-slate-400 space-y-0.5 px-1">
-              <div>• Étudiant (& futur BDE) : <strong className="text-emerald-400">@lidem.school</strong></div>
-              <div>• Admin & Professeurs : <strong className="text-blue-400">@lidem.eu</strong></div>
-              <div>• Service réparation : <strong className="text-amber-400">adresse externe (sans @lidem)</strong></div>
-            </div>
-
-            {rolePreview && (
-              <div
-                className={`mt-2 p-2.5 rounded-2xl border text-xs flex items-start gap-2 ${rolePreview.cls}`}
-              >
-                <rolePreview.icon className="w-4 h-4 shrink-0 mt-0.5" />
-                <div>
-                  <div className="font-bold">{rolePreview.title}</div>
-                  <div className="text-[11px] opacity-90 mt-0.5 leading-snug">
-                    {rolePreview.desc}
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
 
           <div>

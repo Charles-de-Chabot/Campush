@@ -11,7 +11,7 @@ const WELCOME_NOTIFICATION_TEXT =
   "• + Push & Boost (🔥) : Signalez une panne ou un objet trouvé et boostez les signalements urgents.\n" +
   "• Radar & Messagerie : Activez le Radar pour voir vos camarades sur le campus, ajoutez vos Favoris (⭐) et discutez en direct.\n\n" +
   "📏 Règles du Campus : Publiez uniquement des signalements véridiques et respectueux dans l'enceinte de L'IDEM.\n\n" +
-  "🎉 Membre du BDE ? Les comptes @lidem.school sont Étudiants par défaut : rapprochez-vous directement de l'Administration pour faire passer votre compte en rôle BDE.";
+  "🎉 Membre du BDE ? Rapprochez-vous directement de l'Administration pour faire activer votre rôle BDE sur votre compte.";
 
 const signToken = (user) => {
   const secret = process.env.JWT_SECRET || 'campush_lidem_2026_super_secret_jwt_key_a_changer_en_prod';
@@ -45,8 +45,7 @@ exports.register = async (req, res) => {
     } else {
       return res.status(400).json({
         success: false,
-        message:
-          "Les adresses L'IDEM doivent se terminer par @lidem.school (Étudiant) ou @lidem.eu (Admin / Prof).",
+        message: 'Veuillez renseigner une adresse email valide.',
       });
     }
 
