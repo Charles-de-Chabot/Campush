@@ -85,6 +85,10 @@ const UserSchema = new mongoose.Schema(
       enum: ['user', 'bde', 'agent', 'admin'],
       default: 'user',
     },
+    bdeRequest: {
+      type: Boolean,
+      default: false,
+    },
     isActive: {
       type: Boolean,
       default: true,

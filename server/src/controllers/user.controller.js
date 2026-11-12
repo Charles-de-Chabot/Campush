@@ -380,5 +380,139 @@ exports.toggleFavorite = async (req, res) => {
   }
 };
 
+/**
+ * Permet à un étudiant (@lidem.school) de demander à l'administrateur de passer en rôle BDE
+ */
+exports.requestBdeRole = async (req, res) => {
+  try {
+    req.user.bdeRequest = true;
+    await req.user.save();
+
+    const admins = await User.find({ role: 'admin', isActive: true }).select('_id');
+    const io = req.app.get('io');
+
+    for (const adm of admins) {
+      const notif = await Notification.create({
+        id_user: adm._id,
+        label: `🎉 Demande BDE : ${req.user.prenom} ${req.user.nom} (@${req.user.nickname}) demande à passer Membre BDE.`,
+        isOpen: false,
+      });
+      if (io) {
+        io.to(`user:${adm._id}`).emit('notif:received', notif);
+      }
+    }
+
+    res.json({
+      success: true,
+      message: "Votre demande d'accès BDE a été envoyée à l'administration !",
+      user: req.user,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Erreur lors de l'envoi de la demande BDE.",
+      error: error.message,
+    });
+  }
+};
+
+/**
+ * Liste tous les utilisateurs pour le panneau d'administration des rôles (Admin uniquement)
+ */
+exports.getAllUsersForAdmin = async (req, res) => {
+  try {
+    if (req.user.role !== 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Accès réservé aux administrateurs.',
+      });
+    }
+
+    const users = await User.find({ isActive: true })
+      .select('prenom nom nickname email role bdeRequest avatar filiere createdAt')
+      .sort({ bdeRequest: -1, createdAt: -1 });
+
+    res.json({
+      success: true,
+      users,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Erreur lors de la récupération des utilisateurs.',
+      error: error.message,
+    });
+  }
+};
+
+/**
+ * Permet à un administrateur de modifier le rôle d'un utilisateur (ex: passer un étudiant en BDE)
+ */
+exports.updateUserRoleByAdmin = async (req, res) => {
+  try {
+    if (req.user.role !== 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Seul un administrateur peut modifier les rôles.',
+      });
+    }
+
+    const { role } = req.body;
+    if (!['user', 'bde', 'agent', 'admin'].includes(role)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Rôle invalide.',
+      });
+    }
+
+    const target = await User.findById(req.params.id);
+    if (!target) {
+      return res.status(404).json({
+        success: false,
+        message: 'Utilisateur introuvable.',
+      });
+    }
+
+    target.role = role;
+    target.bdeRequest = false;
+    await target.save();
+
+    const roleNames = {
+      user: 'Étudiant',
+      bde: 'Membre BDE 🎉',
+      agent: 'Service Réparation 🛠️',
+      admin: 'Administration 👑',
+    };
+
+    const notif = await Notification.create({
+      id_user: target._id,
+      label: `👑 L'administration a mis à jour votre rôle : ${roleNames[role] || role}`,
+      isOpen: false,
+    });
+
+    const io = req.app.get('io');
+    if (io) {
+      io.to(`user:${target._id}`).emit('notif:received', notif);
+      io.to(`user:${target._id}`).emit('user:roleUpdated', {
+        role: target.role,
+        bdeRequest: target.bdeRequest,
+      });
+    }
+
+    res.json({
+      success: true,
+      message: `Rôle de @${target.nickname} mis à jour en ${role}.`,
+      user: target,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Erreur lors du changement de rôle.',
+      error: error.message,
+    });
+  }
+};
+
+
 
 

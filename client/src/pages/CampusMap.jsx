@@ -446,11 +446,12 @@ const CampusMap = () => {
         onMarkSingleNotificationRead={handleMarkSingleNotificationRead}
       />
 
-      {/* 9. Bottom Sheet : Poste de Contrôle Agent & Staff */}
+      {/* 9. Bottom Sheet : Poste de Contrôle Agent & Admin */}
       <AgentDashboard
         isOpen={activeTab === 'agent'}
         onClose={() => setActiveTab('map')}
         pushes={pushes}
+        currentUser={user}
         onUpdateStatus={handleUpdateStatus}
         onFocusPush={(push) => {
           setSelectedPush(push);

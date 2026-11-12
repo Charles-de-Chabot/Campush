@@ -1,19 +1,65 @@
-import React, { useState } from 'react';
-import { X, Wrench, CheckCircle2, Flame, MapPin, LogOut } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import {
+  X,
+  Wrench,
+  CheckCircle2,
+  Flame,
+  MapPin,
+  LogOut,
+  Users,
+  Search,
+  Sparkles,
+} from 'lucide-react';
+import api from '../services/api';
+import { triggerHaptic } from '../utils/campusGeo';
+
+const ROLE_OPTIONS = [
+  { id: 'user', label: '🎓 Étudiant', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' },
+  { id: 'bde', label: '🎉 Membre BDE', cls: 'bg-purple-500/20 text-purple-300 border-purple-500/30' },
+  { id: 'agent', label: '🛠️ Réparation', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/30' },
+  { id: 'admin', label: '👑 Admin / Prof', cls: 'bg-blue-500/20 text-blue-300 border-blue-500/30' },
+];
 
 /**
- * Interface dédiée aux Agents de Maintenance, au Staff et aux Admins
- * Permet de trier les pannes par urgence (Boosts) et de mettre à jour leur statut en 1 clic.
+ * Interface dédiée aux Agents de Maintenance et aux Administrateurs :
+ * - Onglet 1 : Suivi et résolution des pannes (Agent & Admin)
+ * - Onglet 2 (Admin uniquement) : Gestion des Rôles & Validation des membres BDE (@lidem.school -> bde)
  */
 const AgentDashboard = ({
   isOpen,
   onClose,
   pushes = [],
+  currentUser,
   onUpdateStatus,
   onFocusPush,
   onLogout,
 }) => {
+  const isAdmin = currentUser?.role === 'admin';
+  const [mainTab, setMainTab] = useState('incidents'); // 'incidents' | 'roles'
   const [statusFilter, setStatusFilter] = useState('all');
+
+  // Gestion des utilisateurs pour l'Admin
+  const [usersList, setUsersList] = useState([]);
+  const [userSearch, setUserSearch] = useState('');
+  const [loadingUsers, setLoadingUsers] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen || !isAdmin || mainTab !== 'roles') return;
+    const fetchUsers = async () => {
+      setLoadingUsers(true);
+      try {
+        const { data } = await api.get('/users/admin/list');
+        if (data.success) {
+          setUsersList(data.users || []);
+        }
+      } catch (err) {
+        // Ignore
+      } finally {
+        setLoadingUsers(false);
+      }
+    };
+    fetchUsers();
+  }, [isOpen, isAdmin, mainTab]);
 
   if (!isOpen) return null;
 
@@ -24,6 +70,39 @@ const AgentDashboard = ({
     )
     .sort((a, b) => (b.boosters?.length || 0) - (a.boosters?.length || 0));
 
+  const handleRoleChange = async (targetUserId, newRole) => {
+    triggerHaptic(35);
+    try {
+      const { data } = await api.patch(`/users/${targetUserId}/role`, {
+        role: newRole,
+      });
+      if (data.success) {
+        setUsersList((prev) =>
+          prev.map((u) =>
+            String(u._id) === String(targetUserId)
+              ? { ...u, role: newRole, bdeRequest: false }
+              : u
+          )
+        );
+      }
+    } catch (err) {
+      // Ignore
+    }
+  };
+
+  const filteredUsers = usersList.filter((u) => {
+    if (!userSearch.trim()) return true;
+    const q = userSearch.trim().toLowerCase();
+    return (
+      u.prenom?.toLowerCase().includes(q) ||
+      u.nom?.toLowerCase().includes(q) ||
+      u.nickname?.toLowerCase().includes(q) ||
+      u.email?.toLowerCase().includes(q)
+    );
+  });
+
+  const pendingBdeCount = usersList.filter((u) => u.bdeRequest).length;
+
   return (
     <div
       onClick={onClose}
@@ -31,154 +110,315 @@ const AgentDashboard = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg max-h-[85dvh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[#181B22] border border-white/10 p-5 shadow-2xl text-slate-100"
+        className="w-full max-w-lg max-h-[85dvh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[#181B22] border border-white/10 shadow-2xl text-slate-100 overflow-hidden"
       >
-        <div className="flex items-center justify-between pb-3 border-b border-white/10">
-          <div>
-            <h3 className="text-base font-extrabold text-white">
-              🛠️ Poste de Contrôle Agent & Admin ({incidents.length})
-            </h3>
-            <p className="text-xs text-slate-400">
-              Pannes triées par nombre de Boosts étudiants (priorité terrain)
-            </p>
+        {/* En-tête */}
+        <div className="px-5 pt-4 pb-3 bg-[#14171D] border-b border-white/10 space-y-3 shrink-0">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-extrabold tracking-tight text-white">
+                {isAdmin
+                  ? '👑 Administration & Maintenance Campus'
+                  : '🛠️ Poste de Maintenance Technique'}
+              </h3>
+              <p className="text-[11px] text-slate-400">
+                {mainTab === 'incidents'
+                  ? 'Pannes triées par nombre de Boosts étudiants'
+                  : 'Attribuez le rôle BDE aux étudiants (@lidem.school)'}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onLogout}
+                title="Se déconnecter"
+                className="px-2.5 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 text-xs font-semibold flex items-center gap-1"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span className="hidden xs:inline">Sortir</span>
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="p-1.5 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onLogout}
-              title="Se déconnecter"
-              className="px-2.5 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 text-xs font-semibold flex items-center gap-1"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>Déconnexion</span>
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="p-1.5 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
 
-        {/* Filtres rapides par statut de panne */}
-        <div className="flex gap-2 mt-3 pb-2 overflow-x-auto">
-          {[
-            { id: 'all', label: 'Toutes' },
-            { id: 'en_attente', label: '🚨 En attente' },
-            { id: 'en_cours', label: '🛠️ En cours' },
-            { id: 'resolu', label: '✅ Résolues' },
-          ].map((st) => (
-            <button
-              key={st.id}
-              type="button"
-              onClick={() => setStatusFilter(st.id)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
-                statusFilter === st.id
-                  ? 'bg-[#3B82F6] text-white'
-                  : 'bg-white/5 text-slate-400 hover:text-white'
-              }`}
-            >
-              {st.label}
-            </button>
-          ))}
-        </div>
+          {/* Onglets principaux si Admin : [Pannes] / [Rôles & BDE] */}
+          {isAdmin && (
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(20);
+                  setMainTab('incidents');
+                }}
+                className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-all ${
+                  mainTab === 'incidents'
+                    ? 'bg-[#3B82F6] text-white shadow-md shadow-blue-500/20'
+                    : 'bg-white/5 text-slate-400 hover:text-white'
+                }`}
+              >
+                <Wrench className="w-3.5 h-3.5" />
+                <span>Pannes ({incidents.length})</span>
+              </button>
 
-        {/* Liste des pannes qualifiables */}
-        <div className="flex-1 overflow-y-auto py-2 space-y-2.5">
-          {incidents.length === 0 ? (
-            <p className="text-center text-xs text-slate-500 py-10">
-              Aucun incident dans cette catégorie.
-            </p>
-          ) : (
-            incidents.map((inc) => {
-              const statut = inc.incidentDetails?.statut || 'en_attente';
-              const floorLabel =
-                inc.id_building?.floors?.find(
-                  (f) => String(f._id) === String(inc.id_floor)
-                )?.label || 'RDC / Extérieur';
-
-              return (
-                <div
-                  key={inc._id}
-                  className="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div
-                      onClick={() => {
-                        onFocusPush(inc);
-                        onClose();
-                      }}
-                      className="cursor-pointer"
-                    >
-                      <div className="text-xs font-bold text-white hover:text-emerald-400">
-                        {inc.incidentDetails?.titre}
-                      </div>
-                      <div className="text-[11px] text-slate-400 mt-0.5 flex items-center gap-2">
-                        <span className="flex items-center gap-1">
-                          <MapPin className="w-3 h-3 text-emerald-400" />
-                          {inc.id_building?.label || 'Extérieur'} • {floorLabel}
-                        </span>
-                      </div>
-                    </div>
-
-                    <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[11px] font-bold">
-                      <Flame className="w-3 h-3" />
-                      {inc.boosters?.length || 0}
-                    </span>
-                  </div>
-
-                  <p className="text-xs text-slate-300 line-clamp-2">
-                    {inc.incidentDetails?.description}
-                  </p>
-
-                  <div className="flex items-center justify-between pt-2 border-t border-white/5">
-                    <span className="text-[11px] text-slate-400">
-                      Statut : <strong className="text-slate-200">{statut}</strong>
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      {statut !== 'en_cours' && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onUpdateStatus(inc._id, {
-                              statut: 'en_cours',
-                              assignToMe: true,
-                            })
-                          }
-                          className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500/20 text-amber-300 text-[11px] font-bold"
-                        >
-                          <Wrench className="w-3 h-3" />
-                          <span>Prendre</span>
-                        </button>
-                      )}
-                      {statut !== 'resolu' && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onUpdateStatus(inc._id, {
-                              statut: 'resolu',
-                              assignToMe: true,
-                            })
-                          }
-                          className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 text-[11px] font-bold"
-                        >
-                          <CheckCircle2 className="w-3 h-3" />
-                          <span>Résoudre</span>
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              );
-            })
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(20);
+                  setMainTab('roles');
+                }}
+                className={`relative flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-all ${
+                  mainTab === 'roles'
+                    ? 'bg-purple-500 text-white shadow-md shadow-purple-500/20'
+                    : 'bg-white/5 text-slate-400 hover:text-white'
+                }`}
+              >
+                <Users className="w-3.5 h-3.5" />
+                <span>Rôles & BDE</span>
+                {pendingBdeCount > 0 && (
+                  <span className="px-1.5 py-0.2 rounded-full bg-[#E11D48] text-white text-[9px] font-extrabold">
+                    {pendingBdeCount}
+                  </span>
+                )}
+              </button>
+            </div>
           )}
         </div>
+
+        {/* =====================================================================
+            ONGLET 1 : GESTION DES PANNES (AGENT & ADMIN)
+           ===================================================================== */}
+        {mainTab === 'incidents' ? (
+          <div className="flex-1 flex flex-col overflow-hidden p-4 space-y-3">
+            {/* Filtres rapides par statut de panne */}
+            <div className="flex gap-2 overflow-x-auto no-scrollbar shrink-0">
+              {[
+                { id: 'all', label: 'Toutes' },
+                { id: 'en_attente', label: '🚨 En attente' },
+                { id: 'en_cours', label: '🛠️ En cours' },
+                { id: 'resolu', label: '✅ Résolues' },
+              ].map((st) => (
+                <button
+                  key={st.id}
+                  type="button"
+                  onClick={() => setStatusFilter(st.id)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-colors ${
+                    statusFilter === st.id
+                      ? 'bg-[#3B82F6] text-white'
+                      : 'bg-[#0F1115] text-slate-400 hover:text-white border border-white/10'
+                  }`}
+                >
+                  {st.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Liste des pannes qualifiables */}
+            <div className="flex-1 overflow-y-auto space-y-2.5">
+              {incidents.length === 0 ? (
+                <p className="text-center text-xs text-slate-500 py-10">
+                  Aucun incident dans cette catégorie.
+                </p>
+              ) : (
+                incidents.map((inc) => {
+                  const statut = inc.incidentDetails?.statut || 'en_attente';
+                  const floorLabel =
+                    inc.id_building?.floors?.find(
+                      (f) => String(f._id) === String(inc.id_floor)
+                    )?.label || 'RDC / Extérieur';
+
+                  return (
+                    <div
+                      key={inc._id}
+                      className="p-3.5 rounded-2xl bg-[#0F1115] border border-white/10 space-y-2"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div
+                          onClick={() => {
+                            onFocusPush(inc);
+                            onClose();
+                          }}
+                          className="cursor-pointer"
+                        >
+                          <div className="text-xs font-bold text-white hover:text-emerald-400">
+                            {inc.incidentDetails?.titre}
+                          </div>
+                          <div className="text-[11px] text-slate-400 mt-0.5 flex items-center gap-2">
+                            <span className="flex items-center gap-1">
+                              <MapPin className="w-3 h-3 text-emerald-400" />
+                              {inc.id_building?.label || 'Extérieur'} • {floorLabel}
+                            </span>
+                          </div>
+                        </div>
+
+                        <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[11px] font-bold">
+                          <Flame className="w-3 h-3" />
+                          {inc.boosters?.length || 0}
+                        </span>
+                      </div>
+
+                      <p className="text-xs text-slate-300 line-clamp-2">
+                        {inc.incidentDetails?.description}
+                      </p>
+
+                      <div className="flex items-center justify-between pt-2 border-t border-white/5">
+                        <span className="text-[11px] text-slate-400">
+                          Statut : <strong className="text-slate-200">{statut}</strong>
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          {statut !== 'en_cours' && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onUpdateStatus(inc._id, {
+                                  statut: 'en_cours',
+                                  assignToMe: true,
+                                })
+                              }
+                              className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500/20 text-amber-300 text-[11px] font-bold"
+                            >
+                              <Wrench className="w-3 h-3" />
+                              <span>Prendre</span>
+                            </button>
+                          )}
+                          {statut !== 'resolu' && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onUpdateStatus(inc._id, {
+                                  statut: 'resolu',
+                                  assignToMe: true,
+                                })
+                              }
+                              className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 text-[11px] font-bold"
+                            >
+                              <CheckCircle2 className="w-3 h-3" />
+                              <span>Résoudre</span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        ) : (
+          /* =====================================================================
+              ONGLET 2 : GESTION DES RÔLES & PASSAGE EN BDE (ADMIN UNIQUEMENT)
+             ===================================================================== */
+          <div className="flex-1 flex flex-col overflow-hidden p-4 space-y-3">
+            <div className="relative shrink-0">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={userSearch}
+                onChange={(e) => setUserSearch(e.target.value)}
+                placeholder="Rechercher un étudiant (@nickname, nom, email @lidem.school)..."
+                className="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-[#0F1115] border border-white/15 text-xs text-white focus:outline-none focus:border-purple-500"
+              />
+            </div>
+
+            <div className="flex-1 overflow-y-auto space-y-2.5">
+              {loadingUsers ? (
+                <p className="text-center text-xs text-slate-500 py-8">
+                  Chargement des comptes du campus...
+                </p>
+              ) : filteredUsers.length === 0 ? (
+                <p className="text-center text-xs text-slate-500 py-8">
+                  Aucun utilisateur trouvé.
+                </p>
+              ) : (
+                filteredUsers.map((u) => {
+                  const isMe = String(u._id) === String(currentUser?._id);
+                  return (
+                    <div
+                      key={u._id}
+                      className={`p-3.5 rounded-2xl border space-y-2.5 ${
+                        u.bdeRequest
+                          ? 'bg-purple-500/10 border-purple-500/40'
+                          : 'bg-[#0F1115] border-white/10'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="font-bold text-xs text-white">
+                              {u.prenom} {u.nom}
+                            </span>
+                            <span className="text-[11px] text-slate-400">
+                              @{u.nickname}
+                            </span>
+                            {u.bdeRequest && (
+                              <span className="px-2 py-0.5 rounded-full bg-purple-500 text-white text-[10px] font-extrabold flex items-center gap-1">
+                                <Sparkles className="w-3 h-3" />
+                                Demande BDE
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[11px] text-slate-400 truncate mt-0.5">
+                            {u.email}
+                          </div>
+                        </div>
+
+                        {/* Bouton rapide "Passer en BDE" si étudiant */}
+                        {u.role === 'user' && (
+                          <button
+                            type="button"
+                            onClick={() => handleRoleChange(u._id, 'bde')}
+                            className="px-3 py-1.5 rounded-xl bg-purple-500 hover:bg-purple-400 text-white text-[11px] font-extrabold shrink-0 shadow-md shadow-purple-500/20"
+                          >
+                            🎉 Passer en BDE
+                          </button>
+                        )}
+                        {u.role === 'bde' && (
+                          <button
+                            type="button"
+                            onClick={() => handleRoleChange(u._id, 'user')}
+                            className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-300 text-[10px] font-bold shrink-0"
+                          >
+                            Repasser Étudiant
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Sélecteur complet des 4 rôles */}
+                      <div className="grid grid-cols-4 gap-1.5 pt-1 border-t border-white/5">
+                        {ROLE_OPTIONS.map((opt) => {
+                          const isCurrent = u.role === opt.id;
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              disabled={isMe && opt.id !== 'admin'}
+                              onClick={() => handleRoleChange(u._id, opt.id)}
+                              className={`py-1.5 px-1.5 rounded-xl text-[10px] font-bold border text-center truncate transition-all ${
+                                isCurrent
+                                  ? opt.cls
+                                  : 'bg-white/5 border-white/5 text-slate-500 hover:text-slate-300'
+                              } ${isMe && opt.id !== 'admin' ? 'opacity-40 cursor-not-allowed' : ''}`}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
 };
 
 export default AgentDashboard;
-

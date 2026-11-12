@@ -13,6 +13,9 @@ router.get('/radar', authenticate, userController.getActiveRadarUsers);
 router.get('/notifications', authenticate, userController.getMyNotifications);
 router.patch('/notifications/read-all', authenticate, userController.markAllNotificationsRead);
 router.patch('/notifications/:id/read', authenticate, userController.markSingleNotificationRead);
+router.post('/request-bde', authenticate, userController.requestBdeRole);
+router.get('/admin/list', authenticate, userController.getAllUsersForAdmin);
+router.patch('/:id/role', authenticate, userController.updateUserRoleByAdmin);
 
 module.exports = router;
 

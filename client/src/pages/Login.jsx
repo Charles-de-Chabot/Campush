@@ -143,7 +143,7 @@ const Login = () => {
         <p className="mt-5 text-center text-xs text-slate-400">
           Nouveau sur le campus ?{' '}
           <Link to="/register" className="text-emerald-400 font-semibold hover:underline">
-            Créer un compte étudiant
+            Créer un compte
           </Link>
         </p>
       </div>

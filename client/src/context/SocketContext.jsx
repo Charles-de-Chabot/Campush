@@ -6,7 +6,7 @@ import { getLocalUserPreferences, playNotificationFeedback } from '../utils/camp
 const SocketContext = createContext(null);
 
 export const SocketProvider = ({ children }) => {
-  const { token, user } = useAuth();
+  const { token, user, setUser } = useAuth();
   const [socket, setSocket] = useState(null);
   const [radarUsers, setRadarUsers] = useState([]);
   const [notifications, setNotifications] = useState([]);
@@ -57,6 +57,13 @@ export const SocketProvider = ({ children }) => {
           }
         }
       }
+    });
+
+    newSocket.on('user:roleUpdated', ({ role, bdeRequest }) => {
+      if (setUser) {
+        setUser((prev) => (prev ? { ...prev, role, bdeRequest } : prev));
+      }
+      playNotificationFeedback();
     });
 
     setSocket(newSocket);

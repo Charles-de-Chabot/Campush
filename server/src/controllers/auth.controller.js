@@ -19,8 +19,29 @@ exports.register = async (req, res) => {
       });
     }
 
+    const normalizedEmail = email.trim().toLowerCase();
+
+    // Attribution automatique du rôle selon le domaine de l'adresse email :
+    // - @lidem.school -> 'user' (Étudiant, et futur BDE en attente de validation Admin)
+    // - @lidem.eu     -> 'admin' (Administration & Professeurs L'IDEM)
+    // - sans @lidem   -> 'agent' (Service de réparation / Maintenance)
+    let assignedRole = 'user';
+    if (normalizedEmail.endsWith('@lidem.school')) {
+      assignedRole = 'user';
+    } else if (normalizedEmail.endsWith('@lidem.eu')) {
+      assignedRole = 'admin';
+    } else if (!normalizedEmail.includes('@lidem')) {
+      assignedRole = 'agent';
+    } else {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Les adresses L'IDEM doivent se terminer par @lidem.school (Étudiant) ou @lidem.eu (Admin / Prof).",
+      });
+    }
+
     const existing = await User.findOne({
-      $or: [{ email: email.toLowerCase() }, { nickname }],
+      $or: [{ email: normalizedEmail }, { nickname: nickname.trim() }],
     });
 
     if (existing) {
@@ -38,12 +59,12 @@ exports.register = async (req, res) => {
     const rdcFloor = batPrincipal?.floors?.find((f) => f.level === 0)?._id || null;
 
     const user = await User.create({
-      prenom,
-      nom,
-      nickname,
-      email: email.toLowerCase(),
+      prenom: prenom.trim(),
+      nom: nom.trim(),
+      nickname: nickname.trim(),
+      email: normalizedEmail,
       mdp: hashedPassword,
-      role: 'user',
+      role: assignedRole,
       isActive: true,
       isRadarActive: false,
       currentPosition: {
