@@ -109,6 +109,37 @@ exports.markAllNotificationsRead = async (req, res) => {
 };
 
 /**
+ * Marque une seule notification comme lue lorsqu'on clique dessus
+ */
+exports.markSingleNotificationRead = async (req, res) => {
+  try {
+    const notif = await Notification.findOneAndUpdate(
+      { _id: req.params.id, id_user: req.user._id },
+      { $set: { isOpen: true } },
+      { new: true }
+    );
+
+    if (!notif) {
+      return res.status(404).json({
+        success: false,
+        message: 'Notification introuvable.',
+      });
+    }
+
+    res.json({
+      success: true,
+      notification: notif,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Erreur lors de la mise à jour de la notification.',
+      error: error.message,
+    });
+  }
+};
+
+/**
  * Met à jour le profil utilisateur (nickname, prénom, nom, téléphone, filière, photo avatar)
  * ainsi que ses préférences d'appareil (notifications, puissance des vibrations, affichage)
  */

@@ -324,6 +324,17 @@ const CampusMap = () => {
     }
   };
 
+  const handleMarkSingleNotificationRead = async (notifId) => {
+    setNotifications((prev) =>
+      prev.map((n) => (String(n._id) === String(notifId) ? { ...n, isOpen: true } : n))
+    );
+    try {
+      await api.patch(`/users/notifications/${notifId}/read`);
+    } catch (err) {
+      // Ignore
+    }
+  };
+
   const unreadNotifsCount = notifications.filter((n) => !n.isOpen).length;
 
   return (
@@ -432,6 +443,7 @@ const CampusMap = () => {
         setActiveConversation={setActiveConversation}
         notifications={notifications}
         onMarkNotificationsRead={handleMarkNotificationsRead}
+        onMarkSingleNotificationRead={handleMarkSingleNotificationRead}
       />
 
       {/* 9. Bottom Sheet : Poste de Contrôle Agent & Staff */}

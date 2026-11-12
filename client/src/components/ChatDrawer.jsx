@@ -90,6 +90,7 @@ const ChatDrawer = ({
   setActiveConversation,
   notifications = [],
   onMarkNotificationsRead,
+  onMarkSingleNotificationRead,
 }) => {
   const { socket, radarUsers } = useSocket();
 
@@ -1239,13 +1240,24 @@ const ChatDrawer = ({
                   notifications.map((n) => (
                     <div
                       key={n._id}
-                      className={`p-3 rounded-2xl border text-xs ${
+                      onClick={() => {
+                        if (!n.isOpen && onMarkSingleNotificationRead) {
+                          triggerHaptic(20);
+                          onMarkSingleNotificationRead(n._id);
+                        }
+                      }}
+                      className={`p-3 rounded-2xl border text-xs transition-all ${
                         n.isOpen
                           ? 'bg-[#0F1115] border-white/5 text-slate-400'
-                          : 'bg-amber-500/10 border-amber-500/30 text-slate-100 font-medium'
+                          : 'bg-amber-500/10 border-amber-500/30 text-slate-100 font-medium cursor-pointer hover:bg-amber-500/15'
                       }`}
                     >
-                      <div>{n.label}</div>
+                      <div className="flex items-start justify-between gap-2">
+                        <span>{n.label}</span>
+                        {!n.isOpen && (
+                          <span className="w-2 h-2 rounded-full bg-[#F59E0B] shrink-0 mt-1" />
+                        )}
+                      </div>
                       <div className="text-[10px] text-slate-500 mt-1">
                         {new Date(n.createdAt).toLocaleString('fr-FR')}
                       </div>
