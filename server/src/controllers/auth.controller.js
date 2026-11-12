@@ -2,6 +2,16 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User.model');
 const Building = require('../models/Building.model');
+const Notification = require('../models/Notification.model');
+
+const WELCOME_NOTIFICATION_TEXT =
+  "👋 Bienvenue sur Campush (L'IDEM Le Soler) !\n\n" +
+  "🚀 Fonctionnalités :\n" +
+  "• Carte & Étages : Repérez les Pushes en temps réel sur le campus (et par étage dans le Bâtiment Principal).\n" +
+  "• + Push & Boost (🔥) : Signalez une panne ou un objet trouvé et boostez les signalements urgents.\n" +
+  "• Radar & Messagerie : Activez le Radar pour voir vos camarades sur le campus, ajoutez vos Favoris (⭐) et discutez en direct.\n\n" +
+  "📏 Règles du Campus : Publiez uniquement des signalements véridiques et respectueux dans l'enceinte de L'IDEM.\n\n" +
+  "🎉 Membre du BDE ? Les comptes @lidem.school sont Étudiants par défaut : rapprochez-vous directement de l'Administration pour faire passer votre compte en rôle BDE.";
 
 const signToken = (user) => {
   const secret = process.env.JWT_SECRET || 'campush_lidem_2026_super_secret_jwt_key_a_changer_en_prod';
@@ -73,6 +83,13 @@ exports.register = async (req, res) => {
       },
       id_building: batPrincipal?._id || null,
       id_floor: rdcFloor,
+    });
+
+    // Crée automatiquement la notification explicative de bienvenue (une fois lue, elle ne gêne plus)
+    await Notification.create({
+      id_user: user._id,
+      label: WELCOME_NOTIFICATION_TEXT,
+      isOpen: false,
     });
 
     const token = signToken(user);

@@ -120,6 +120,36 @@ const connectDB = async () => {
       ),
     ]);
 
+    // Ajoute la notification de bienvenue explicative aux comptes existants s'ils ne l'ont pas encore
+    const usersCol = mongoose.connection.collection('users');
+    const notifsCol = mongoose.connection.collection('notifications');
+    const welcomeText =
+      "👋 Bienvenue sur Campush (L'IDEM Le Soler) !\n\n" +
+      "🚀 Fonctionnalités :\n" +
+      "• Carte & Étages : Repérez les Pushes en temps réel sur le campus (et par étage dans le Bâtiment Principal).\n" +
+      "• + Push & Boost (🔥) : Signalez une panne ou un objet trouvé et boostez les signalements urgents.\n" +
+      "• Radar & Messagerie : Activez le Radar pour voir vos camarades sur le campus, ajoutez vos Favoris (⭐) et discutez en direct.\n\n" +
+      "📏 Règles du Campus : Publiez uniquement des signalements véridiques et respectueux dans l'enceinte de L'IDEM.\n\n" +
+      "🎉 Membre du BDE ? Les comptes @lidem.school sont Étudiants par défaut : rapprochez-vous directement de l'Administration pour faire passer votre compte en rôle BDE.";
+
+    const allUsers = await usersCol.find({}).project({ _id: 1 }).toArray();
+    for (const u of allUsers) {
+      const hasWelcome = await notifsCol.findOne({
+        id_user: u._id,
+        label: { $regex: /^👋 Bienvenue sur Campush/ },
+      });
+      if (!hasWelcome) {
+        await notifsCol.insertOne({
+          id_user: u._id,
+          id_signalement: null,
+          label: welcomeText,
+          isOpen: false,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        });
+      }
+    }
+
     return conn;
   } catch (error) {
     console.error(`❌ Erreur de connexion MongoDB : ${error.message}`);

@@ -1253,7 +1253,7 @@ const ChatDrawer = ({
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <span>{n.label}</span>
+                        <span className="whitespace-pre-line leading-relaxed">{n.label}</span>
                         {!n.isOpen && (
                           <span className="w-2 h-2 rounded-full bg-[#F59E0B] shrink-0 mt-1" />
                         )}

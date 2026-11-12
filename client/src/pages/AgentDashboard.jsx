@@ -101,8 +101,6 @@ const AgentDashboard = ({
     );
   });
 
-  const pendingBdeCount = usersList.filter((u) => u.bdeRequest).length;
-
   return (
     <div
       onClick={onClose}
@@ -180,11 +178,6 @@ const AgentDashboard = ({
               >
                 <Users className="w-3.5 h-3.5" />
                 <span>Rôles & BDE</span>
-                {pendingBdeCount > 0 && (
-                  <span className="px-1.5 py-0.2 rounded-full bg-[#E11D48] text-white text-[9px] font-extrabold">
-                    {pendingBdeCount}
-                  </span>
-                )}
               </button>
             </div>
           )}
@@ -340,11 +333,7 @@ const AgentDashboard = ({
                   return (
                     <div
                       key={u._id}
-                      className={`p-3.5 rounded-2xl border space-y-2.5 ${
-                        u.bdeRequest
-                          ? 'bg-purple-500/10 border-purple-500/40'
-                          : 'bg-[#0F1115] border-white/10'
-                      }`}
+                      className="p-3.5 rounded-2xl bg-[#0F1115] border border-white/10 space-y-2.5"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
@@ -355,12 +344,6 @@ const AgentDashboard = ({
                             <span className="text-[11px] text-slate-400">
                               @{u.nickname}
                             </span>
-                            {u.bdeRequest && (
-                              <span className="px-2 py-0.5 rounded-full bg-purple-500 text-white text-[10px] font-extrabold flex items-center gap-1">
-                                <Sparkles className="w-3 h-3" />
-                                Demande BDE
-                              </span>
-                            )}
                           </div>
                           <div className="text-[11px] text-slate-400 truncate mt-0.5">
                             {u.email}

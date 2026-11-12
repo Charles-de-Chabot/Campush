@@ -381,42 +381,6 @@ exports.toggleFavorite = async (req, res) => {
 };
 
 /**
- * Permet à un étudiant (@lidem.school) de demander à l'administrateur de passer en rôle BDE
- */
-exports.requestBdeRole = async (req, res) => {
-  try {
-    req.user.bdeRequest = true;
-    await req.user.save();
-
-    const admins = await User.find({ role: 'admin', isActive: true }).select('_id');
-    const io = req.app.get('io');
-
-    for (const adm of admins) {
-      const notif = await Notification.create({
-        id_user: adm._id,
-        label: `🎉 Demande BDE : ${req.user.prenom} ${req.user.nom} (@${req.user.nickname}) demande à passer Membre BDE.`,
-        isOpen: false,
-      });
-      if (io) {
-        io.to(`user:${adm._id}`).emit('notif:received', notif);
-      }
-    }
-
-    res.json({
-      success: true,
-      message: "Votre demande d'accès BDE a été envoyée à l'administration !",
-      user: req.user,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: "Erreur lors de l'envoi de la demande BDE.",
-      error: error.message,
-    });
-  }
-};
-
-/**
  * Liste tous les utilisateurs pour le panneau d'administration des rôles (Admin uniquement)
  */
 exports.getAllUsersForAdmin = async (req, res) => {
@@ -429,8 +393,8 @@ exports.getAllUsersForAdmin = async (req, res) => {
     }
 
     const users = await User.find({ isActive: true })
-      .select('prenom nom nickname email role bdeRequest avatar filiere createdAt')
-      .sort({ bdeRequest: -1, createdAt: -1 });
+      .select('prenom nom nickname email role avatar filiere createdAt')
+      .sort({ createdAt: -1 });
 
     res.json({
       success: true,
@@ -474,7 +438,6 @@ exports.updateUserRoleByAdmin = async (req, res) => {
     }
 
     target.role = role;
-    target.bdeRequest = false;
     await target.save();
 
     const roleNames = {
@@ -495,7 +458,6 @@ exports.updateUserRoleByAdmin = async (req, res) => {
       io.to(`user:${target._id}`).emit('notif:received', notif);
       io.to(`user:${target._id}`).emit('user:roleUpdated', {
         role: target.role,
-        bdeRequest: target.bdeRequest,
       });
     }
 

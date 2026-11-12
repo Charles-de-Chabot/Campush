@@ -214,21 +214,6 @@ const SettingsSheet = ({
     }
   };
 
-  const handleRequestBdeRole = async () => {
-    try {
-      triggerHaptic(40);
-      const { data } = await api.post('/users/request-bde');
-      if (data.success) {
-        onUserUpdated(data.user);
-        setFeedbackMsg(data.message);
-      }
-    } catch (err) {
-      setErrorMsg(
-        err.response?.data?.message || "Erreur lors de l'envoi de la demande BDE."
-      );
-    }
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
@@ -441,31 +426,6 @@ const SettingsSheet = ({
                   />
                 </div>
               </div>
-
-              {/* Demande de passage en Membre BDE (uniquement pour les étudiants @lidem.school) */}
-              {currentUser.role === 'user' && (
-                <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-purple-500/10 border border-purple-500/25">
-                  <div>
-                    <div className="text-xs font-bold text-purple-200">
-                      🎉 Vous faites partie du BDE L'IDEM ?
-                    </div>
-                    <div className="text-[11px] text-purple-300/80">
-                      {currentUser.bdeRequest
-                        ? "⏳ Votre demande d'accès BDE est en attente de validation par un administrateur."
-                        : "Demandez à l'administration d'activer votre rôle Membre BDE sur ce compte."}
-                    </div>
-                  </div>
-                  {!currentUser.bdeRequest && (
-                    <button
-                      type="button"
-                      onClick={handleRequestBdeRole}
-                      className="px-3 py-1.5 rounded-xl bg-purple-500 hover:bg-purple-400 text-white text-[11px] font-bold shrink-0 transition-colors"
-                    >
-                      Demander BDE
-                    </button>
-                  )}
-                </div>
-              )}
 
               {/* Nickname (@pseudo) */}
               <div>
