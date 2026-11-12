@@ -42,7 +42,7 @@ const Navbar = ({
           <span>Map</span>
         </button>
 
-        {/* 2. Mes Pushes */}
+        {/* 2. Liste des Pushes (All Push & Mes Push) */}
         <button
           type="button"
           onClick={() => {
@@ -54,7 +54,7 @@ const Navbar = ({
           }`}
         >
           <ClipboardList className="w-5 h-5" />
-          <span>Mes Pushes</span>
+          <span>Liste</span>
         </button>
 
         {/* 3. Bouton Flottant Central (FAB) "+ Push" */}
