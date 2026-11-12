@@ -100,6 +100,17 @@ services:
     depends_on:
       - server
 
+  # ---------------------------------------------------------------------------
+  # 5. Tunnel HTTPS Mobile (Cloudflare Quick Tunnel -> accès 4G/5G sans config)
+  # ---------------------------------------------------------------------------
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: campush-tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --url http://client:5173
+    depends_on:
+      - client
+
 volumes:
   mongo_data:
     name: campush_mongo_data
