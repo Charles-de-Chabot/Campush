@@ -11,6 +11,15 @@ const connectDB = async () => {
 
     const conn = await mongoose.connect(mongoURI);
     console.log(`✅ MongoDB connecté : ${conn.connection.host} (Base: ${conn.connection.name})`);
+
+    // Migration automatique : convertit tout ancien compte 'staff' en 'bde' (bde@lidem.eu)
+    await conn.connection.db
+      .collection('users')
+      .updateMany(
+        { $or: [{ role: 'staff' }, { email: 'staff@lidem.eu' }] },
+        { $set: { role: 'bde', email: 'bde@lidem.eu', nickname: 'bde_lidem', nom: 'BDE' } }
+      );
+
     return conn;
   } catch (error) {
     console.error(`❌ Erreur de connexion MongoDB : ${error.message}`);

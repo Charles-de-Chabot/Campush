@@ -81,7 +81,7 @@ const createRadarUserIcon = (radarUser, isCurrentUser, isSimulatingMove = false)
     ? '#3B82F6'
     : radarUser.role === 'agent'
     ? '#F59E0B'
-    : radarUser.role === 'staff'
+    : radarUser.role === 'bde' || radarUser.role === 'admin'
     ? '#3B82F6'
     : '#10B981';
 

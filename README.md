@@ -42,8 +42,8 @@ L'écran de connexion ([http://localhost:5173/login](http://localhost:5173/login
 | :--- | :--- | :--- | :--- |
 | **🎓 Étudiant (`user`)** | `etudiant@lidem.eu` | `Password123!` | Créer un Push (Panne / Objet), Booster un Push, Mode Radar, Chat |
 | **🔧 Agent (`agent`)** | `agent@lidem.eu` | `Password123!` | Poste de contrôle maintenance, Prendre en charge / Résoudre les pannes |
-| **🎉 Staff / BDE (`staff`)** | `staff@lidem.eu` | `Password123!` | Publier des Events BDE officiels, modérer les Pushes |
-| **👑 Admin (`admin`)** | `admin@lidem.eu` | `Password123!` | Administration complète du campus |
+| **🎉 Membre BDE (`bde`)** | `bde@lidem.eu` | `Password123!` | Publier des Events BDE officiels |
+| **👑 Admin (`admin`)** | `admin@lidem.eu` | `Password123!` | Publier des Annonces Direction (notification globale) & modération |
 
 ---
 

@@ -22,7 +22,7 @@ const Navbar = ({
   isUserInsideCampus = true,
   onLogout,
 }) => {
-  const isAgentOrStaff = ['agent', 'staff', 'admin'].includes(userRole);
+  const isAgentOrAdmin = ['agent', 'admin'].includes(userRole);
 
   return (
     <nav className="fixed bottom-3 left-3 right-3 z-[500] max-w-xl mx-auto">
@@ -108,8 +108,8 @@ const Navbar = ({
           <span>{unreadNotifsCount > 0 ? 'Alertes' : 'Chat'}</span>
         </button>
 
-        {/* 5. Dashboard Agent / Staff OU Déconnexion */}
-        {isAgentOrStaff ? (
+        {/* 5. Dashboard Agent / Admin OU Déconnexion */}
+        {isAgentOrAdmin ? (
           <button
             type="button"
             onClick={() => {
@@ -121,7 +121,7 @@ const Navbar = ({
             }`}
           >
             <ShieldCheck className="w-5 h-5" />
-            <span>Staff/Tech</span>
+            <span>Tech/Admin</span>
           </button>
         ) : (
           <button

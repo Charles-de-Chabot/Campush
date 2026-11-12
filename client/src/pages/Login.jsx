@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext';
 const DEMO_ACCOUNTS = [
   { label: '🎓 Étudiant (Lucas)', email: 'etudiant@lidem.eu', role: 'user' },
   { label: '🔧 Agent Tech (Marc)', email: 'agent@lidem.eu', role: 'agent' },
-  { label: '🎉 Staff / BDE (Thomas)', email: 'staff@lidem.eu', role: 'staff' },
+  { label: '🎉 Membre BDE (Thomas)', email: 'bde@lidem.eu', role: 'bde' },
   { label: '👑 Admin (Claire)', email: 'admin@lidem.eu', role: 'admin' },
 ];
 

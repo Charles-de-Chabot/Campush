@@ -100,11 +100,11 @@ exports.createSignalment = async (req, res) => {
       });
     }
 
-    // Seuls les membres du BDE (rôle 'staff') peuvent publier un Event BDE
-    if (type === 'event' && req.user.role !== 'staff') {
+    // Seuls les membres du BDE (rôle 'bde') peuvent publier un Event BDE
+    if (type === 'event' && req.user.role !== 'bde') {
       return res.status(403).json({
         success: false,
-        message: 'Seuls les membres du BDE (rôle staff) peuvent publier un Event BDE.',
+        message: 'Seuls les membres du BDE peuvent publier un Event BDE.',
       });
     }
 
@@ -283,7 +283,7 @@ exports.toggleBoost = async (req, res) => {
 };
 
 /**
- * Mise à jour du statut d'un Push (Qualification par un agent / staff ou auteur pour objet trouvé)
+ * Mise à jour du statut d'un Push (Qualification par un agent / admin ou auteur pour objet trouvé)
  */
 exports.updateStatus = async (req, res) => {
   try {
@@ -300,10 +300,10 @@ exports.updateStatus = async (req, res) => {
     let notifLabel = null;
 
     if (signalment.type === 'incident') {
-      if (!['agent', 'staff', 'admin'].includes(req.user.role)) {
+      if (!['agent', 'admin'].includes(req.user.role)) {
         return res.status(403).json({
           success: false,
-          message: 'Seuls les agents techniques et le staff peuvent modifier le statut d’une panne.',
+          message: 'Seuls les agents techniques et la direction peuvent modifier le statut d’une panne.',
         });
       }
 
@@ -324,8 +324,8 @@ exports.updateStatus = async (req, res) => {
       notifLabel = `Ton Push "${signalment.incidentDetails.titre}" est passé au statut : ${statusText} (par ${req.user.prenom}).`;
     } else if (signalment.type === 'lost_object') {
       const isOwner = String(signalment.id_user) === String(req.user._id);
-      const isStaff = ['agent', 'staff', 'admin'].includes(req.user.role);
-      if (!isOwner && !isStaff) {
+      const isAuthorized = ['agent', 'admin'].includes(req.user.role);
+      if (!isOwner && !isAuthorized) {
         return res.status(403).json({
           success: false,
           message: 'Non autorisé à modifier cet objet.',
@@ -392,9 +392,9 @@ exports.deleteSignalment = async (req, res) => {
     }
 
     const isOwner = String(signalment.id_user) === String(req.user._id);
-    const isModerator = ['staff', 'admin'].includes(req.user.role);
+    const isAdmin = req.user.role === 'admin';
 
-    if (!isOwner && !isModerator) {
+    if (!isOwner && !isAdmin) {
       return res.status(403).json({
         success: false,
         message: 'Vous ne pouvez supprimer que vos propres Pushes.',

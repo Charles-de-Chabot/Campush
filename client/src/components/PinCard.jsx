@@ -63,7 +63,7 @@ const PinCard = ({
   );
 
   const isOwner = String(push.id_user?._id || push.id_user) === String(currentUser?._id);
-  const isStaffOrAgent = ['agent', 'staff', 'admin'].includes(currentUser?.role);
+  const isAgentOrAdmin = ['agent', 'admin'].includes(currentUser?.role);
 
   // Nom de l'étage si rattaché à un bâtiment
   const floorLabel =
@@ -202,7 +202,7 @@ const PinCard = ({
             </button>
           )}
 
-          {(isOwner || ['staff', 'admin'].includes(currentUser?.role)) && (
+          {(isOwner || currentUser?.role === 'admin') && (
             <button
               type="button"
               onClick={() => onDeletePush(push._id)}
@@ -214,8 +214,8 @@ const PinCard = ({
           )}
         </div>
 
-        {/* Actions rapides réservées aux Agents / Staff sur une panne */}
-        {isIncident && isStaffOrAgent && (
+        {/* Actions rapides réservées aux Agents / Admin sur une panne */}
+        {isIncident && isAgentOrAdmin && (
           <div className="mt-3 pt-3 border-t border-white/10 flex items-center gap-2">
             <span className="text-[11px] font-semibold text-slate-400 mr-1">Action Agent :</span>
             {push.incidentDetails?.statut !== 'en_cours' && (

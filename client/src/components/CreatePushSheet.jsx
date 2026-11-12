@@ -5,7 +5,7 @@ import { triggerHaptic } from '../utils/campusGeo';
 /**
  * Bottom Sheet de création d'un nouveau Push sur le campus L'IDEM
  * - Étudiant (user) & Agent (agent) : [Panne / Alerte, Objet trouvé] (2 boutons)
- * - Membre BDE (staff) : [Panne / Alerte, Objet trouvé, Event BDE] (3 boutons)
+ * - Membre BDE (bde) : [Panne / Alerte, Objet trouvé, Event BDE] (3 boutons)
  * - Admin / Direction (admin) : [Panne / Alerte, Objet trouvé, Annonce Direction] (3 boutons)
  */
 const CreatePushSheet = ({
@@ -29,7 +29,7 @@ const CreatePushSheet = ({
 
   if (!isOpen) return null;
 
-  const isBdeMember = userRole === 'staff';
+  const isBdeMember = userRole === 'bde';
   const isAdminMember = userRole === 'admin';
   const hasThirdRoleButton = isBdeMember || isAdminMember;
   const availableFloors = detectedBuilding?.floors || [];
@@ -135,7 +135,7 @@ const CreatePushSheet = ({
             <span>Objet trouvé</span>
           </button>
 
-          {/* Bouton visible UNIQUEMENT pour les membres du BDE (rôle staff) */}
+          {/* Bouton visible UNIQUEMENT pour les membres du BDE (rôle bde) */}
           {isBdeMember && (
             <button
               type="button"

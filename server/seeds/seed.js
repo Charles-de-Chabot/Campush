@@ -137,14 +137,14 @@ const seedCampus = async () => {
     const rdcParking = parkingEtudiant.floors[0]._id;
 
     // -------------------------------------------------------------------------
-    // 3. COLLECTION USERS — Comptes RBAC (admin, staff, agent, user)
+    // 3. COLLECTION USERS — Comptes RBAC (admin, bde, agent, user)
     // -------------------------------------------------------------------------
     console.log('👥 Création des comptes utilisateurs...');
     const defaultPassword = process.env.SEED_DEFAULT_PASSWORD || 'Password123!';
     const saltRounds = Number(process.env.BCRYPT_SALT_ROUNDS) || 10;
     const hashedPassword = await bcrypt.hash(defaultPassword, saltRounds);
 
-    const [adminUser, staffUser, agentUser, studentUser1, studentUser2] = await User.insertMany([
+    const [adminUser, bdeUser, agentUser, studentUser1, studentUser2] = await User.insertMany([
       {
         prenom: 'Claire',
         nom: 'Direction',
@@ -160,11 +160,11 @@ const seedCampus = async () => {
       },
       {
         prenom: 'Thomas',
-        nom: 'BDE & Pédagogie',
-        nickname: 'staff_lidem',
-        email: process.env.SEED_STAFF_EMAIL || 'staff@lidem.eu',
+        nom: 'BDE',
+        nickname: 'bde_lidem',
+        email: process.env.SEED_BDE_EMAIL || 'bde@lidem.eu',
         mdp: hashedPassword,
-        role: 'staff',
+        role: 'bde',
         isActive: true,
         isRadarActive: true,
         currentPosition: { type: 'Point', coordinates: [2.79464, 42.67952] },
@@ -263,7 +263,7 @@ const seedCampus = async () => {
         position: { type: 'Point', coordinates: [2.79401, 42.67963] },
         id_building: studios._id,
         id_floor: rdcStudios,
-        boosters: [studentUser1._id, staffUser._id],
+        boosters: [studentUser1._id, bdeUser._id],
         incidentDetails: {
           titre: 'Éclairage LED plateau vert HS',
           description:
@@ -273,15 +273,15 @@ const seedCampus = async () => {
           medias: [],
         },
       },
-      // Push 4 : Bâtiment Principal (RDC) — Événement BDE / Staff
+      // Push 4 : Bâtiment Principal (RDC) — Événement BDE
       {
         type: 'event',
         isActive: true,
-        id_user: staffUser._id,
+        id_user: bdeUser._id,
         position: { type: 'Point', coordinates: [2.79469, 42.67954] },
         id_building: batimentPrincipal._id,
         id_floor: rdcPrincipal,
-        boosters: [staffUser._id, studentUser1._id, studentUser2._id],
+        boosters: [bdeUser._id, studentUser1._id, studentUser2._id],
         eventDetails: {
           label: 'Tournoi Smash Bros & Pizza Party BDE',
           description:
@@ -334,7 +334,7 @@ const seedCampus = async () => {
         position: { type: 'Point', coordinates: [2.79482, 42.67948] },
         id_building: batimentPrincipal._id,
         id_floor: rdcPrincipal,
-        boosters: [adminUser._id, staffUser._id, studentUser1._id],
+        boosters: [adminUser._id, bdeUser._id, studentUser1._id],
         adminAnnouncementDetails: {
           label: 'Masterclass Ubisoft & Conférence Direction',
           description:
@@ -402,7 +402,7 @@ const seedCampus = async () => {
     console.log('------------------------------------------------------------');
     console.log(`🔑 Mot de passe commun : ${defaultPassword}`);
     console.log(`   - Admin   : ${adminUser.email}`);
-    console.log(`   - Staff   : ${staffUser.email}`);
+    console.log(`   - BDE     : ${bdeUser.email}`);
     console.log(`   - Agent   : ${agentUser.email}`);
     console.log(`   - Étudiant: ${studentUser1.email} / emma@lidem.eu`);
     console.log('------------------------------------------------------------');

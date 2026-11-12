@@ -1,6 +1,6 @@
 /**
  * Middleware de contrôle d'accès basé sur les rôles (RBAC)
- * Rôles supportés : 'user', 'staff', 'agent', 'admin'
+ * Rôles supportés : 'user', 'bde', 'agent', 'admin'
  */
 const authorizeRoles = (...allowedRoles) => {
   return (req, res, next) => {

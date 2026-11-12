@@ -60,7 +60,7 @@ services:
       CLIENT_URL: ${CLIENT_URL:-http://localhost:5173}
       SEED_DEFAULT_PASSWORD: ${SEED_DEFAULT_PASSWORD:-Password123!}
       SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@lidem.eu}
-      SEED_STAFF_EMAIL: ${SEED_STAFF_EMAIL:-staff@lidem.eu}
+      SEED_BDE_EMAIL: ${SEED_BDE_EMAIL:-bde@lidem.eu}
       SEED_AGENT_EMAIL: ${SEED_AGENT_EMAIL:-agent@lidem.eu}
       SEED_USER_EMAIL: ${SEED_USER_EMAIL:-etudiant@lidem.eu}
     volumes:

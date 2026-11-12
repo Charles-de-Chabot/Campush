@@ -30,7 +30,7 @@ const AgentDashboard = ({
         <div className="flex items-center justify-between pb-3 border-b border-white/10">
           <div>
             <h3 className="text-base font-extrabold text-white">
-              🛠️ Poste de Contrôle Agent & Staff ({incidents.length})
+              🛠️ Poste de Contrôle Agent & Admin ({incidents.length})
             </h3>
             <p className="text-xs text-slate-400">
               Pannes triées par nombre de Boosts étudiants (priorité terrain)
