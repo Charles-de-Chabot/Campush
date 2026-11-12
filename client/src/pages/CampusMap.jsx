@@ -16,6 +16,7 @@ import Navbar from '../components/Navbar';
 import PinCard from '../components/PinCard';
 import CreatePushSheet from '../components/CreatePushSheet';
 import ChatDrawer from '../components/ChatDrawer';
+import SettingsSheet from '../components/SettingsSheet';
 import MyReports from './MyReports';
 import AgentDashboard from './AgentDashboard';
 
@@ -312,6 +313,12 @@ const CampusMap = () => {
         currentBuilding={activeBuilding || detectedUserBuilding}
         isUserInsideCampus={isUserInsideCampus}
         totalVisiblePushes={visiblePushes.length}
+        currentUser={user}
+        onOpenSettings={() => {
+          setSelectedPush(null);
+          setIsCreatePushOpen(false);
+          setActiveTab((prev) => (prev === 'settings' ? 'map' : 'settings'));
+        }}
       />
 
       {/* 2. Carte Interactive Plein Écran (100dvh) */}
@@ -422,7 +429,26 @@ const CampusMap = () => {
         onLogout={logout}
       />
 
-      {/* 10. Barre de navigation inférieure "Thumb-Zone" avec FAB "+ Push" */}
+      {/* 10. Bottom Sheet : Profil & Paramètres (Identité, Photo, Téléphone, Vibrations, Alertes) */}
+      <SettingsSheet
+        isOpen={activeTab === 'settings'}
+        onClose={() => setActiveTab('map')}
+        currentUser={user}
+        onUserUpdated={(updatedUser) => {
+          setUser(updatedUser);
+          if (socket) {
+            socket.emit('radar:profile_updated', {
+              prenom: updatedUser.prenom,
+              nom: updatedUser.nom,
+              nickname: updatedUser.nickname,
+              avatar: updatedUser.avatar,
+            });
+          }
+        }}
+        onLogout={logout}
+      />
+
+      {/* 11. Barre de navigation inférieure "Thumb-Zone" avec FAB "+ Push" */}
       <Navbar
         activeTab={activeTab}
         onChangeTab={(tab) => {

@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 import { useAuth } from './AuthContext';
+import { getLocalUserPreferences, playNotificationFeedback } from '../utils/campusGeo';
 
 const SocketContext = createContext(null);
 
@@ -30,7 +31,25 @@ export const SocketProvider = ({ children }) => {
     });
 
     newSocket.on('notif:received', (notif) => {
-      setNotifications((prev) => [notif, ...prev]);
+      const prefs = getLocalUserPreferences();
+      if (prefs?.notifications?.pushEnabled !== false) {
+        setNotifications((prev) => [notif, ...prev]);
+        playNotificationFeedback();
+
+        if (
+          typeof window !== 'undefined' &&
+          'Notification' in window &&
+          Notification.permission === 'granted'
+        ) {
+          try {
+            new Notification('Campush • L’IDEM', {
+              body: notif.descriptif || 'Nouvelle alerte sur le campus',
+            });
+          } catch (e) {
+            // Ignore
+          }
+        }
+      }
     });
 
     setSocket(newSocket);

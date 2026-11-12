@@ -120,6 +120,26 @@ const setupSockets = (io) => {
       broadcastRadarList();
     });
 
+    // 3. Mise à jour du profil en direct (nouveau nickname ou nouvelle photo d'avatar)
+    socket.on('radar:profile_updated', (updatedFields = {}) => {
+      if (updatedFields.prenom) user.prenom = updatedFields.prenom;
+      if (updatedFields.nom) user.nom = updatedFields.nom;
+      if (updatedFields.nickname) user.nickname = updatedFields.nickname;
+      if (updatedFields.avatar !== undefined) user.avatar = updatedFields.avatar;
+
+      if (activeRadarUsers.has(userId)) {
+        const currentEntry = activeRadarUsers.get(userId);
+        activeRadarUsers.set(userId, {
+          ...currentEntry,
+          prenom: user.prenom,
+          nom: user.nom,
+          nickname: user.nickname,
+          avatar: user.avatar,
+        });
+        broadcastRadarList();
+      }
+    });
+
     socket.on('disconnect', () => {
       // On retire l'utilisateur de la carte temps réel lorsqu'il ferme l'application
       if (activeRadarUsers.has(userId)) {

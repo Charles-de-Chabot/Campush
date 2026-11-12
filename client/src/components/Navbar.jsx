@@ -6,7 +6,7 @@ import {
   MessageSquare,
   Bell,
   ShieldCheck,
-  LogOut,
+  Settings,
 } from 'lucide-react';
 import { triggerHaptic } from '../utils/campusGeo';
 
@@ -108,32 +108,37 @@ const Navbar = ({
           <span>{unreadNotifsCount > 0 ? 'Alertes' : 'Chat'}</span>
         </button>
 
-        {/* 5. Dashboard Agent / Admin OU Déconnexion */}
-        {isAgentOrAdmin ? (
+        {/* 5. Dashboard Agent / Admin (si agent/admin) + Onglet Paramètres / Profil */}
+        {isAgentOrAdmin && (
           <button
             type="button"
             onClick={() => {
               triggerHaptic(30);
               onChangeTab('agent');
             }}
-            className={`flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl text-[11px] font-medium transition-colors ${
+            className={`flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-2xl text-[11px] font-medium transition-colors ${
               activeTab === 'agent' ? 'text-[#3B82F6]' : 'text-slate-400 hover:text-slate-200'
             }`}
           >
             <ShieldCheck className="w-5 h-5" />
             <span>Tech/Admin</span>
           </button>
-        ) : (
-          <button
-            type="button"
-            onClick={onLogout}
-            title="Se déconnecter"
-            className="flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl text-[11px] font-medium text-slate-400 hover:text-rose-400 transition-colors"
-          >
-            <LogOut className="w-5 h-5" />
-            <span>Sortir</span>
-          </button>
         )}
+
+        <button
+          type="button"
+          onClick={() => {
+            triggerHaptic(30);
+            onChangeTab('settings');
+          }}
+          title="Profil & Paramètres"
+          className={`flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl text-[11px] font-medium transition-colors ${
+            activeTab === 'settings' ? 'text-[#10B981]' : 'text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          <Settings className="w-5 h-5" />
+          <span>Réglages</span>
+        </button>
       </div>
     </nav>
   );

@@ -1,12 +1,24 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import api from '../services/api';
+import { saveLocalUserPreferences } from '../utils/campusGeo';
 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
+  const [user, setUserState] = useState(null);
   const [token, setToken] = useState(() => localStorage.getItem('campush_token'));
   const [loading, setLoading] = useState(true);
+
+  const setUser = (nextUser) => {
+    setUserState((prev) => {
+      const resolved = typeof nextUser === 'function' ? nextUser(prev) : nextUser;
+      if (resolved?.preferences) {
+        saveLocalUserPreferences(resolved.preferences);
+      }
+      return resolved;
+    });
+  };
+
 
   useEffect(() => {
     const loadUser = async () => {

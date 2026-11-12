@@ -34,6 +34,46 @@ const UserSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    telephone: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    filiere: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    preferences: {
+      notifications: {
+        pushEnabled: { type: Boolean, default: true },
+        incidents: { type: Boolean, default: true },
+        lostObjects: { type: Boolean, default: true },
+        bdeEvents: { type: Boolean, default: true },
+        adminAnnouncements: { type: Boolean, default: true },
+        chatMessages: { type: Boolean, default: true },
+        soundEnabled: { type: Boolean, default: true },
+      },
+      haptics: {
+        enabled: { type: Boolean, default: true },
+        intensity: {
+          type: String,
+          enum: ['off', 'light', 'medium', 'strong', 'tactical'],
+          default: 'medium',
+        },
+      },
+      display: {
+        defaultMapStyle: {
+          type: String,
+          enum: ['dark', 'light'],
+          default: 'dark',
+        },
+        showNicknameOnRadar: {
+          type: Boolean,
+          default: true,
+        },
+      },
+    },
     role: {
       type: String,
       enum: ['user', 'bde', 'agent', 'admin'],
