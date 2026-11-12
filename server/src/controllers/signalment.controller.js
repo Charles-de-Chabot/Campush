@@ -1,6 +1,7 @@
 const Signalment = require('../models/Signalment.model');
 const Notification = require('../models/Notification.model');
 const Building = require('../models/Building.model');
+const User = require('../models/User.model');
 const { validateAndLocatePoint } = require('../utils/geofencing');
 
 /**
@@ -11,7 +12,10 @@ exports.getAllSignalments = async (req, res) => {
     const { type, id_building, id_floor } = req.query;
     const filter = { isActive: true };
 
-    if (type && ['incident', 'lost_object', 'event'].includes(type)) {
+    if (
+      type &&
+      ['incident', 'lost_object', 'event', 'admin_announcement'].includes(type)
+    ) {
       filter.type = type;
     }
 
@@ -86,6 +90,7 @@ exports.createSignalment = async (req, res) => {
       startDate,
       endDate,
       objetStatut,
+      priorite,
     } = req.body;
 
     if (!type || lng === undefined || lat === undefined) {
@@ -95,11 +100,19 @@ exports.createSignalment = async (req, res) => {
       });
     }
 
-    // Seuls staff et admin peuvent publier un événement officiel BDE / Administration
-    if (type === 'event' && !['staff', 'admin'].includes(req.user.role)) {
+    // Seuls les membres du BDE (rôle 'staff') peuvent publier un Event BDE
+    if (type === 'event' && req.user.role !== 'staff') {
       return res.status(403).json({
         success: false,
-        message: 'Seuls les membres du staff, du BDE ou les administrateurs peuvent publier un événement.',
+        message: 'Seuls les membres du BDE (rôle staff) peuvent publier un Event BDE.',
+      });
+    }
+
+    // Seuls les Administrateurs (Direction, rôle 'admin') peuvent publier une Annonce Direction
+    if (type === 'admin_announcement' && req.user.role !== 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Seule la Direction (rôle admin) peut publier une Annonce Officielle.',
       });
     }
 
@@ -159,6 +172,13 @@ exports.createSignalment = async (req, res) => {
         endDate: end,
         medias: mediaPaths,
       };
+    } else if (type === 'admin_announcement') {
+      payload.adminAnnouncementDetails = {
+        label: label || titre || 'Annonce Direction',
+        description: description || '',
+        priorite: priorite || 'important',
+        medias: mediaPaths,
+      };
     }
 
     const created = await Signalment.create(payload);
@@ -171,6 +191,32 @@ exports.createSignalment = async (req, res) => {
     const io = req.app.get('io');
     if (io) {
       io.emit('push:new', populated);
+    }
+
+    // Si c'est une Annonce Direction (admin_announcement), notifier tous les utilisateurs actifs du campus !
+    if (type === 'admin_announcement') {
+      const allUsers = await User.find({
+        isActive: true,
+        _id: { $ne: req.user._id },
+      }).select('_id');
+
+      if (allUsers.length > 0) {
+        const notifText = `📢 Direction L'IDEM : "${
+          payload.adminAnnouncementDetails.label
+        }"`;
+        const notifsToInsert = allUsers.map((u) => ({
+          id_user: u._id,
+          id_signalement: created._id,
+          label: notifText,
+          isOpen: false,
+        }));
+        const createdNotifs = await Notification.insertMany(notifsToInsert);
+        if (io) {
+          createdNotifs.forEach((n) => {
+            io.to(`user:${n.id_user}`).emit('notif:received', n);
+          });
+        }
+      }
     }
 
     res.status(201).json({

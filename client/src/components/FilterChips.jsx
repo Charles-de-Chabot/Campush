@@ -1,5 +1,5 @@
 import React from 'react';
-import { Wrench, Search, Calendar, Layers, ShieldAlert, MapPin } from 'lucide-react';
+import { Wrench, Search, Calendar, Megaphone, Layers, ShieldAlert, MapPin } from 'lucide-react';
 import { triggerHaptic } from '../utils/campusGeo';
 
 const FILTERS = [
@@ -21,6 +21,12 @@ const FILTERS = [
     label: 'Events BDE',
     icon: Calendar,
     activeClass: 'bg-[#10B981] text-[#0F1115] font-semibold shadow-lg shadow-emerald-500/30',
+  },
+  {
+    id: 'admin_announcement',
+    label: 'Direction',
+    icon: Megaphone,
+    activeClass: 'bg-[#3B82F6] text-white font-semibold shadow-lg shadow-blue-500/30',
   },
 ];
 

@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
-import { X, Wrench, Search, Calendar, Camera, MapPin, Send } from 'lucide-react';
+import { X, Wrench, Search, Calendar, Megaphone, Camera, MapPin, Send } from 'lucide-react';
 import { triggerHaptic } from '../utils/campusGeo';
 
 /**
  * Bottom Sheet de création d'un nouveau Push sur le campus L'IDEM
+ * - Étudiant (user) & Agent (agent) : [Panne / Alerte, Objet trouvé] (2 boutons)
+ * - Membre BDE (staff) : [Panne / Alerte, Objet trouvé, Event BDE] (3 boutons)
+ * - Admin / Direction (admin) : [Panne / Alerte, Objet trouvé, Annonce Direction] (3 boutons)
  */
 const CreatePushSheet = ({
   isOpen,
@@ -18,6 +21,7 @@ const CreatePushSheet = ({
   const [titre, setTitre] = useState('');
   const [description, setDescription] = useState('');
   const [objetStatut, setObjetStatut] = useState('avec_moi');
+  const [priorite, setPriorite] = useState('important');
   const [floorId, setFloorId] = useState(selectedFloorId || '');
   const [photoFile, setPhotoFile] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -25,7 +29,9 @@ const CreatePushSheet = ({
 
   if (!isOpen) return null;
 
-  const canCreateEvent = ['staff', 'admin'].includes(userRole);
+  const isBdeMember = userRole === 'staff';
+  const isAdminMember = userRole === 'admin';
+  const hasThirdRoleButton = isBdeMember || isAdminMember;
   const availableFloors = detectedBuilding?.floors || [];
 
   const handleSubmit = async (e) => {
@@ -46,6 +52,7 @@ const CreatePushSheet = ({
       formData.append('label', titre.trim());
       formData.append('description', description.trim());
       formData.append('objetStatut', objetStatut);
+      formData.append('priorite', priorite);
 
       const effectiveFloorId =
         floorId || selectedFloorId || availableFloors[0]?._id || '';
@@ -96,8 +103,12 @@ const CreatePushSheet = ({
           </button>
         </div>
 
-        {/* Sélecteur de catégorie de Push */}
-        <div className="grid grid-cols-3 gap-2 mt-4">
+        {/* Sélecteur de catégorie de Push adapté dynamiquement au rôle */}
+        <div
+          className={`grid ${
+            hasThirdRoleButton ? 'grid-cols-3' : 'grid-cols-2'
+          } gap-2 mt-4`}
+        >
           <button
             type="button"
             onClick={() => setType('incident')}
@@ -124,26 +135,37 @@ const CreatePushSheet = ({
             <span>Objet trouvé</span>
           </button>
 
-          <button
-            type="button"
-            disabled={!canCreateEvent}
-            onClick={() => setType('event')}
-            title={
-              canCreateEvent
-                ? 'Créer un événement officiel'
-                : 'Réservé aux comptes Staff / BDE / Admin'
-            }
-            className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl text-xs font-bold border transition-all ${
-              type === 'event'
-                ? 'bg-[#10B981] text-[#0F1115] border-emerald-300 shadow-lg shadow-emerald-500/30'
-                : !canCreateEvent
-                ? 'bg-white/5 text-slate-600 border-white/5 cursor-not-allowed'
-                : 'bg-white/5 text-slate-300 border-white/10'
-            }`}
-          >
-            <Calendar className="w-3.5 h-3.5" />
-            <span>Event BDE</span>
-          </button>
+          {/* Bouton visible UNIQUEMENT pour les membres du BDE (rôle staff) */}
+          {isBdeMember && (
+            <button
+              type="button"
+              onClick={() => setType('event')}
+              className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl text-xs font-bold border transition-all ${
+                type === 'event'
+                  ? 'bg-[#10B981] text-[#0F1115] border-emerald-300 shadow-lg shadow-emerald-500/30'
+                  : 'bg-white/5 text-slate-300 border-white/10'
+              }`}
+            >
+              <Calendar className="w-3.5 h-3.5" />
+              <span>Event BDE</span>
+            </button>
+          )}
+
+          {/* Bouton visible UNIQUEMENT pour les membres Admin / Direction (rôle admin) */}
+          {isAdminMember && (
+            <button
+              type="button"
+              onClick={() => setType('admin_announcement')}
+              className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl text-xs font-bold border transition-all ${
+                type === 'admin_announcement'
+                  ? 'bg-[#3B82F6] text-white border-blue-400 shadow-lg shadow-blue-600/40'
+                  : 'bg-white/5 text-slate-300 border-white/10'
+              }`}
+            >
+              <Megaphone className="w-3.5 h-3.5" />
+              <span>Annonce Direction</span>
+            </button>
+          )}
         </div>
 
         {error && (
@@ -179,7 +201,9 @@ const CreatePushSheet = ({
                 ? 'Titre de la panne ou alerte parking'
                 : type === 'lost_object'
                 ? "Nom de l'objet trouvé / perdu"
-                : "Nom de l'événement BDE / Campus"}
+                : type === 'admin_announcement'
+                ? "Titre de l'annonce officielle Direction"
+                : "Nom de l'événement BDE"}
             </label>
             <input
               type="text"
@@ -191,11 +215,30 @@ const CreatePushSheet = ({
                   ? 'Ex: Projecteur HS Salle 104 / Phares allumés Clio rouge'
                   : type === 'lost_object'
                   ? 'Ex: Clés USB / Gourde noire trouvée à la Cafétéria'
+                  : type === 'admin_announcement'
+                  ? 'Ex: Fermeture exceptionnelle du parking / Conférence Amphi 14h'
                   : 'Ex: Soirée Jeux Vidéo & Pizza BDE'
               }
               className="w-full px-3.5 py-2.5 rounded-2xl bg-[#0F1115] border border-white/15 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500"
             />
           </div>
+
+          {type === 'admin_announcement' && (
+            <div>
+              <label className="block text-xs font-semibold text-slate-300 mb-1">
+                Niveau de priorité Direction (Notifie tout le campus en direct)
+              </label>
+              <select
+                value={priorite}
+                onChange={(e) => setPriorite(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-2xl bg-[#0F1115] border border-blue-500/40 text-xs text-white"
+              >
+                <option value="info">ℹ️ Information Campus</option>
+                <option value="important">📢 Annonce Importante Direction</option>
+                <option value="urgent">⚠️ Consigne Urgente Administration</option>
+              </select>
+            </div>
+          )}
 
           {type === 'lost_object' && (
             <div>

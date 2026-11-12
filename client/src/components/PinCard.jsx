@@ -30,17 +30,22 @@ const PinCard = ({
   const isIncident = push.type === 'incident';
   const isLostObject = push.type === 'lost_object';
   const isEvent = push.type === 'event';
+  const isAdminAnnouncement = push.type === 'admin_announcement';
 
   const title = isIncident
     ? push.incidentDetails?.titre
     : isLostObject
     ? push.foundObjectDetails?.label
+    : isAdminAnnouncement
+    ? push.adminAnnouncementDetails?.label
     : push.eventDetails?.label;
 
   const description = isIncident
     ? push.incidentDetails?.description
     : isLostObject
     ? push.foundObjectDetails?.description
+    : isAdminAnnouncement
+    ? push.adminAnnouncementDetails?.description
     : push.eventDetails?.description;
 
   const medias =
@@ -48,6 +53,8 @@ const PinCard = ({
       ? push.incidentDetails?.medias
       : isLostObject
       ? push.foundObjectDetails?.medias
+      : isAdminAnnouncement
+      ? push.adminAnnouncementDetails?.medias
       : push.eventDetails?.medias) || [];
 
   const boostCount = push.boosters?.length || 0;
@@ -95,7 +102,13 @@ const PinCard = ({
 
             {isEvent && (
               <span className="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                🎉 Event Campus
+                🎉 Event BDE
+              </span>
+            )}
+
+            {isAdminAnnouncement && (
+              <span className="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#3B82F6]/20 text-blue-300 border border-blue-500/40">
+                📢 Annonce Direction ({push.adminAnnouncementDetails?.priorite || 'info'})
               </span>
             )}
 

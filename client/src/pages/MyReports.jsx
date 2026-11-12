@@ -42,10 +42,12 @@ const MyReports = ({ isOpen, onClose, pushes = [], currentUser, onFocusPush, onD
               const title =
                 push.incidentDetails?.titre ||
                 push.foundObjectDetails?.label ||
+                push.adminAnnouncementDetails?.label ||
                 push.eventDetails?.label;
               const status =
                 push.incidentDetails?.statut ||
                 push.foundObjectDetails?.statut ||
+                push.adminAnnouncementDetails?.priorite ||
                 'Actif';
 
               return (

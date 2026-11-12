@@ -53,11 +53,28 @@ const EventDetailsSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const AdminAnnouncementDetailsSchema = new mongoose.Schema(
+  {
+    label: { type: String, required: true, trim: true },
+    description: { type: String, required: true, trim: true },
+    priorite: {
+      type: String,
+      enum: ['info', 'important', 'urgent'],
+      default: 'important',
+    },
+    medias: {
+      type: [String],
+      default: [],
+    },
+  },
+  { _id: false }
+);
+
 const SignalmentSchema = new mongoose.Schema(
   {
     type: {
       type: String,
-      enum: ['incident', 'lost_object', 'event'],
+      enum: ['incident', 'lost_object', 'event', 'admin_announcement'],
       required: [true, 'Le type de Push est requis'],
     },
     isActive: {
@@ -108,6 +125,10 @@ const SignalmentSchema = new mongoose.Schema(
       type: EventDetailsSchema,
       default: undefined,
     },
+    adminAnnouncementDetails: {
+      type: AdminAnnouncementDetailsSchema,
+      default: undefined,
+    },
   },
   {
     timestamps: true,
@@ -125,6 +146,13 @@ SignalmentSchema.pre('validate', function (next) {
   }
   if (this.type === 'event' && !this.eventDetails) {
     return next(new Error("Les détails de l'événement (eventDetails) sont requis pour le type event."));
+  }
+  if (this.type === 'admin_announcement' && !this.adminAnnouncementDetails) {
+    return next(
+      new Error(
+        "Les détails de l'annonce direction (adminAnnouncementDetails) sont requis pour le type admin_announcement."
+      )
+    );
   }
   next();
 });

@@ -326,6 +326,23 @@ const seedCampus = async () => {
           medias: [],
         },
       },
+      // Push 7 : Bâtiment Principal (RDC) — Annonce Officielle Direction (Admin)
+      {
+        type: 'admin_announcement',
+        isActive: true,
+        id_user: adminUser._id,
+        position: { type: 'Point', coordinates: [2.79482, 42.67948] },
+        id_building: batimentPrincipal._id,
+        id_floor: rdcPrincipal,
+        boosters: [adminUser._id, staffUser._id, studentUser1._id],
+        adminAnnouncementDetails: {
+          label: 'Masterclass Ubisoft & Conférence Direction',
+          description:
+            'Présence obligatoire de toutes les promos Dev & Animation à 14h00 dans l’Espace Culturel (RDC) pour la conférence annuelle.',
+          priorite: 'important',
+          medias: [],
+        },
+      },
     ]);
 
     // -------------------------------------------------------------------------

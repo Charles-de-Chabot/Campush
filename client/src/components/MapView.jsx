@@ -46,6 +46,10 @@ const createPushIcon = (push, isSelected) => {
     bgColor = '#10B981'; // Émeraude
     pulseClass = 'pin-pulse-radar';
     emoji = '🎉';
+  } else if (push.type === 'admin_announcement') {
+    bgColor = '#3B82F6'; // Bleu Électrique (Système / Direction)
+    pulseClass = 'pin-pulse-radar';
+    emoji = '📢';
   }
 
   const boostCount = push.boosters?.length || 0;
