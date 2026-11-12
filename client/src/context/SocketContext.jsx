@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 import { useAuth } from './AuthContext';
 import { getLocalUserPreferences, playNotificationFeedback } from '../utils/campusGeo';
+import { resolveBackendHostUrl } from '../services/api';
 
 const SocketContext = createContext(null);
 
@@ -20,7 +21,9 @@ export const SocketProvider = ({ children }) => {
       return;
     }
 
-    const socketUrl = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
+    const socketUrl = resolveBackendHostUrl(
+      import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000'
+    );
     const newSocket = io(socketUrl, {
       auth: { token },
       transports: ['websocket', 'polling'],
