@@ -122,7 +122,7 @@ const connectDB = async () => {
 
     // Ajoute ou met à jour la notification de bienvenue explicative aux comptes existants
     const usersCol = mongoose.connection.collection('users');
-    const notifsCol = mongoose.connection.collection('notifications');
+    const notifsCol = mongoose.connection.collection('notifs');
     const welcomeText =
       "Bienvenue sur Campush (L'IDEM Le Soler)\n\n" +
       "Campush est la carte interactive en direct du campus. Son objectif est simple : signaler rapidement une panne matérielle à l'équipe technique, retrouver un objet perdu et suivre les événements et annonces de l'école.\n\n" +
