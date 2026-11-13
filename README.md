@@ -53,7 +53,7 @@ docker compose up -d --build
 ### 🌐 Adresses des services :
 * **Application Web / PWA (Frontend React) :** [http://localhost:5173](http://localhost:5173)
 * **API REST & WebSockets (Backend) :** [http://localhost:5000/api/health](http://localhost:5000/api/health)
-* **Mongo Express (Visualisation BDD) :** [http://localhost:8081](http://localhost:8081) *(Identifiants : `admin` / `campush`)*
+* **Mongo Express (Visualisation BDD) :** [http://localhost:8081](http://localhost:8081)
 
 ### 🛠️ Commandes utiles :
 * Suivre les logs en direct : `docker compose logs -f`
