@@ -16,7 +16,6 @@ L'application transforme la maintenance technique et la vie étudiante en une ex
 4. [Comptes de Démonstration (Accès Rapide 1-Clic)](#-4-comptes-de-démonstration-accès-rapide)
 5. [Architecture Technique & Modélisation Géospatiale](#-5-architecture-technique--modélisation-géospatiale)
 6. [Exécution des Tests Métier Automatisés](#-6-exécution-des-tests-métier-automatisés)
-7. [Documentation Complète de Conception](#-7-documentation-complète-de-conception)
 
 ---
 
@@ -199,14 +198,3 @@ Snapshots:   0 total
 Time:        1.791 s
 Ran all test suites.
 ```
-
----
-
-## 📚 7. Documentation Complète de Conception
-
-Pour une analyse détaillée des choix d'architecture et des schémas de données, consultez les dossiers de spécification inclus dans le dépôt :
-* 📄 [`Conception/architecture_des_fichiers_et_de_la_base_de_donn_es.md`](Conception/architecture_des_fichiers_et_de_la_base_de_donn_es.md) : Modèles Mongoose, index géospatiaux et schémas relationnels.
-* 📄 [`Conception/polygones_geofencing_et_zones_campus.md`](Conception/polygones_geofencing_et_zones_campus.md) : Coordonnées GPS réelles des 4 zones du campus Le Soler.
-* 📄 [`Conception/logique_de_cartographie_et_ux_g_ospatiale.md`](Conception/logique_de_cartographie_et_ux_g_ospatiale.md) : Gestion du Smart Switch d'étage, Leaflet et Turf.js.
-* 📄 [`Conception/design_system_et_guide_pwa_de_campush.md`](Conception/design_system_et_guide_pwa_de_campush.md) : Charte graphique *Tactical Campus*, Dark Mode et retour haptique.
-* 📄 [`Conception/synth_se_et_guide_du_projet_repairmap.md`](Conception/synth_se_et_guide_du_projet_repairmap.md) : Grille d'évaluation et correspondance avec les exigences de l'exercice.
