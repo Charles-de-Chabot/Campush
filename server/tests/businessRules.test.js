@@ -30,9 +30,15 @@ beforeAll(async () => {
   }
 
   // Récupération ou création des utilisateurs types pour les tests
-  studentUser = await User.findOne({ email: 'etudiant@lidem.school' });
-  agentUser = await User.findOne({ role: 'agent' });
-  adminUser = await User.findOne({ role: 'admin' });
+  studentUser =
+    (await User.findOne({ email: 'etudiant@lidem.school' })) ||
+    (await User.findOne({ nickname: 'test_etudiant' }));
+  agentUser =
+    (await User.findOne({ role: 'agent' })) ||
+    (await User.findOne({ nickname: 'test_agent' }));
+  adminUser =
+    (await User.findOne({ role: 'admin' })) ||
+    (await User.findOne({ nickname: 'test_admin' }));
 
   if (!studentUser) {
     studentUser = await User.create({
