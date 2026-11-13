@@ -3,7 +3,7 @@
 > *« Commit to your campus. Push on the map. »*  
 > *« La vie du campus en temps réel, à portée de push. »*
 
-**Campush** (évolution majeure du sujet d'exercice **RepairMap**) est une Progressive Web App (PWA) Mobile-First full-stack en Dark Mode **"Tactical Campus"**, conçue sur mesure pour le campus de **L'IDEM Creative Arts School** à Le Soler (`50-52 & 35 Rue Pierre Semard, 66270 Le Soler`).
+**Campush** (sujet d'exercice **RepairMap**) est une Progressive Web App (PWA) Mobile-First full-stack en Dark Mode **"Tactical Campus"**, conçue sur mesure pour le campus de **L'IDEM Creative Arts School** à Le Soler (`50-52 & 35 Rue Pierre Semard, 66270 Le Soler`).
 
 L'application transforme la maintenance technique et la vie étudiante en une expérience interactive en temps réel grâce à la puissance des requêtes géospatiales de MongoDB.
 
@@ -62,8 +62,20 @@ docker compose up -d --build
 Campush est une **Progressive Web App (PWA)** certifiée, conçue pour être installée directement sur l'écran d'accueil comme une application native sans passer par les stores d'applications.
 
 ### Accéder à l'application depuis un téléphone :
-* **Sur le même réseau Wi-Fi :** ouvrez votre navigateur mobile et tapez l'adresse IP locale de votre machine (ex: `http://192.168.1.XX:5173`).
-* **En 4G/5G / Accès distant :** un tunnel HTTPS Cloudflare est déjà intégré dans le `docker-compose.yml` (`campush-tunnel`).
+* **Cas 1 : Téléphone et PC connectés au même réseau Wi-Fi :**
+  Ouvrez simplement votre navigateur mobile et tapez l'adresse IP locale de votre machine (ex: `http://192.168.1.XX:5173`).
+* **Cas 2 : Téléphone en 4G/5G ou Wi-Fi différent du PC (Accès distant par Tunnel HTTPS) :**
+  Si le téléphone et le PC ne partagent pas le même réseau, un tunnel sécurisé HTTPS Cloudflare est déjà intégré dans le `docker-compose.yml` (`campush-tunnel`).
+
+  Pour afficher immédiatement le lien public sécurisé actif pour votre smartphone, lancez cette commande sur le PC :
+  ```bash
+  docker logs campush-tunnel 2>&1 | grep -i "trycloudflare.com"
+  ```
+  *(Exemple de résultat : `https://funk-external-leo-lowest.trycloudflare.com`)*.
+  Il vous suffit d'ouvrir ce lien dans le navigateur de votre smartphone !
+
+  > 💡 **Astuce en cas de redémarrage de la machine :**
+  > À chaque redémarrage de Docker, une nouvelle URL sécurisée est créée. Si votre téléphone affiche *« Impossible de se connecter au site »*, relancez simplement la commande ci-dessus pour récupérer la nouvelle adresse active et mettre à jour votre raccourci.
 
 ---
 
