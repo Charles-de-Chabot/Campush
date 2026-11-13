@@ -3,9 +3,15 @@
 > *« Commit to your campus. Push on the map. »*  
 > *« La vie du campus en temps réel, à portée de push. »*
 
-**Campush** (sujet d'exercice **RepairMap**) est une Progressive Web App (PWA) Mobile-First full-stack en Dark Mode **"Tactical Campus"**, conçue sur mesure pour le campus de **L'IDEM Creative Arts School** à Le Soler (`50-52 & 35 Rue Pierre Semard, 66270 Le Soler`).
+**Campush** *(évolution du sujet d'exercice RepairMap)* est une Progressive Web App (PWA) Mobile-First full-stack en Dark Mode **"Tactical Campus"**, conçue sur mesure pour le quotidien des étudiants et équipes de **L'IDEM Creative Arts School** à Le Soler (`50-52 & 35 Rue Pierre Semard, 66270 Le Soler`).
 
-L'application transforme la maintenance technique et la vie étudiante en une expérience interactive en temps réel grâce à la puissance des requêtes géospatiales de MongoDB.
+**Imaginez votre journée sur le campus :**
+* 🎬 *Vous entrez en plateau ou en salle de rendu et le projecteur refuse de s'allumer ?* En deux secondes, vous faites un **Push** géolocalisé avec photo. Vos camarades de classe appuient sur **Booster** (🔥) : l'équipe technique voit l'urgence monter en temps réel sur son tableau de bord et intervient avant la fin du cours.
+* 🎧 *Un chargeur de MacBook ou une carte SD oubliée à la Cafétéria ou aux Studios ?* Un simple Push signale l'objet à l'endroit exact où il a été trouvé, permettant au propriétaire de le récupérer immédiatement via le chat en direct.
+* 🍕 *Un tournoi Smash Bros ou une vente de pizzas du BDE à midi ?* L'événement brille sur la carte au RDC du Bâtiment Principal avec notification instantanée.
+* 🚗 *Phares restés allumés ou voiture gênante sur le Parking Étudiant ?* Une alerte rapide prévient son propriétaire sans passer par les haut-parleurs de l'accueil.
+
+Grâce à la précision des requêtes géospatiales de **MongoDB (`2dsphere`)** et aux flux temps réel **Socket.io**, Campush efface la frontière entre maintenance technique, entraide étudiante et vie de campus.
 
 ---
 
