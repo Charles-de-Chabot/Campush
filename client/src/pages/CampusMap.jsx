@@ -6,6 +6,7 @@ import {
   DEFAULT_CAMPUS_CENTER,
   isInsideCampus,
   detectBuilding,
+  calculateDistanceMeters,
 } from '../utils/campusGeo';
 
 import MapView from '../components/MapView';
@@ -149,10 +150,34 @@ const CampusMap = () => {
   }, [detectedUserBuilding?._id]);
 
   // 4. Filtrage spatial strict par Étage & par Catégorie (Pushes + Mode Radar)
+  // Règle métier : les Agents & Admins voient toutes les pannes sur la carte.
+  // Les autres utilisateurs ne voient les pannes que lorsqu'ils sont très proches (< 45 mètres).
+  // Les objets trouvés, événements et annonces restent toujours visibles pour tout le monde.
+  const isAgentOrAdmin = ['agent', 'admin'].includes(user?.role);
+  const INCIDENT_VISIBILITY_RADIUS_METERS = 45;
+
   const visiblePushes = useMemo(() => {
     return pushes.filter((push) => {
       if (activeFilter !== 'all' && push.type !== activeFilter) {
         return false;
+      }
+
+      // Règle de proximité pour les pannes (incident) sur la carte :
+      if (push.type === 'incident' && !isAgentOrAdmin) {
+        const coords = push.position?.coordinates;
+        if (coords && coords.length === 2) {
+          const pushLng = coords[0];
+          const pushLat = coords[1];
+          const dist = calculateDistanceMeters(
+            userPosition[0],
+            userPosition[1],
+            pushLat,
+            pushLng
+          );
+          if (dist > INCIDENT_VISIBILITY_RADIUS_METERS) {
+            return false; // Trop loin pour un étudiant/BDE sur la carte
+          }
+        }
       }
 
       // Si un étage précis est sélectionné dans le Bâtiment Principal
@@ -174,7 +199,7 @@ const CampusMap = () => {
       }
       return true;
     });
-  }, [pushes, activeFilter, selectedFloorId, buildings]);
+  }, [pushes, activeFilter, selectedFloorId, buildings, userPosition, isAgentOrAdmin]);
 
   const visibleRadarUsers = useMemo(() => {
     return radarUsers.filter((ru) => {

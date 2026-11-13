@@ -5,6 +5,58 @@ const User = require('../models/User.model');
 const { validateAndLocatePoint } = require('../utils/geofencing');
 
 /**
+ * Récupère les signalements proches d'un point GPS grâce à la requête géospatiale $near de MongoDB
+ * Ex: GET /api/signalements/nearby?lng=2.7941&lat=42.67945&maxDistance=50
+ */
+exports.getNearbySignalments = async (req, res) => {
+  try {
+    const { lng, lat, maxDistance = 100, type } = req.query;
+
+    if (lng === undefined || lat === undefined) {
+      return res.status(400).json({
+        success: false,
+        message: 'Les coordonnées GPS (lng, lat) sont obligatoires pour la recherche géospatiale.',
+      });
+    }
+
+    const filter = {
+      isActive: true,
+      position: {
+        $near: {
+          $geometry: {
+            type: 'Point',
+            coordinates: [Number(lng), Number(lat)],
+          },
+          $maxDistance: Number(maxDistance), // en mètres
+        },
+      },
+    };
+
+    if (type) {
+      filter.type = type;
+    }
+
+    const signalments = await Signalment.find(filter)
+      .populate('id_user', 'prenom nom nickname role avatar')
+      .populate('id_building', 'label floors')
+      .populate('incidentDetails.id_agent', 'prenom nom nickname role');
+
+    res.json({
+      success: true,
+      count: signalments.length,
+      maxDistance: Number(maxDistance),
+      signalments,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Erreur lors de la recherche géospatiale des Pushes proches.',
+      error: error.message,
+    });
+  }
+};
+
+/**
  * Récupère tous les Pushes actifs (avec filtrage optionnel par type, bâtiment et étage)
  */
 exports.getAllSignalments = async (req, res) => {
